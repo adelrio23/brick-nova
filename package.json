@@ -1,0 +1,15 @@
+{
+  "name": "brick-nova",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brick Nova: Cannon Smash — 2D Rigid-Body Physics Cannon-Smash iOS Game",
+  "scripts": {
+    "test": "node test/sim.mjs",
+    "qa:playwright": "node test/qa-playwright.mjs",
+    "sync:ios": "node ios-app/scripts/sync-web.mjs"
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0"
+  }
+}

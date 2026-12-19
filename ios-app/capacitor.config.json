@@ -1,0 +1,15 @@
+{
+  "appId": "com.riverdevelopment.bricknova",
+  "appName": "Brick Nova",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#14274E",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
