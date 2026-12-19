@@ -15,12 +15,12 @@ export const TEST_AD_UNITS = {
 
 // Fill with Brick Nova's dedicated AdMob iOS unit IDs under pub-8642308061772821 before App Store release.
 export const LIVE_AD_UNITS = {
-  interstitial: 'ca-app-pub-8642308061772821/BRICKNOVA_INTERSTITIAL_PENDING',
-  rewarded: 'ca-app-pub-8642308061772821/BRICKNOVA_REWARDED_PENDING',
+  interstitial: 'ca-app-pub-8642308061772821/7928172342',
+  rewarded: 'ca-app-pub-8642308061772821/9191639782',
   isTesting: false,
 };
 
-export const USE_LIVE_ADS = false;
+export const USE_LIVE_ADS = true;
 
 export const ADMOB_IOS = {
   ...(USE_LIVE_ADS ? LIVE_AD_UNITS : TEST_AD_UNITS),
