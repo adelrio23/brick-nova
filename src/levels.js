@@ -133,7 +133,7 @@ export const BLOCK_TYPES = {
 
 export const PAINT_COLORS = ['#FF4D8D', '#32E875', '#FFB82E', '#4CC9F0', '#B55CFF'];
 
-// §14 Tiered Armory sinks: 0 (starter), 300, 600, 1200, 2500 + Starter Pack exclusive
+// §14 Tightened Armory sinks: 0 (starter), 400, 800, 1600, 3000 + Starter Pack exclusive
 export const CANNONS = [
   {
     id: 'nova_mk1',
@@ -153,7 +153,7 @@ export const CANNONS = [
     id: 'prism_striker',
     name: 'Prism Striker',
     rarity: 'Rare',
-    cost: 300,
+    cost: 400,
     barrelColor: '#432B78',
     barrelHighlight: '#7E57D4',
     trimColor: '#E59BFF',
@@ -167,7 +167,7 @@ export const CANNONS = [
     id: 'magma_mortar',
     name: 'Magma Mortar',
     rarity: 'Rare',
-    cost: 600,
+    cost: 800,
     barrelColor: '#4A2424',
     barrelHighlight: '#8A3E2F',
     trimColor: '#FF9E3B',
@@ -181,7 +181,7 @@ export const CANNONS = [
     id: 'volt_railgun',
     name: 'Volt Railgun',
     rarity: 'Epic',
-    cost: 1200,
+    cost: 1600,
     barrelColor: '#1B3654',
     barrelHighlight: '#366EA3',
     trimColor: '#57F2FF',
@@ -195,7 +195,7 @@ export const CANNONS = [
     id: 'solar_sovereign',
     name: 'Solar Sovereign',
     rarity: 'Legendary',
-    cost: 2500,
+    cost: 3000,
     barrelColor: '#5C3D12',
     barrelHighlight: '#C9952C',
     trimColor: '#FFE57F',

@@ -1,9 +1,14 @@
 // ---------------------------------------------------------------------------
-// Brick Nova: Cannon Smash — Ads Module (Capacitor 9 Google AdMob ^9.1.0)
+// Brick Brash — Ads Module (Capacitor 9 Google AdMob ^9.1.0)
 //  * Publisher account: pub-8642308061772821.
-//  * Defaults to Google's official iOS test unit IDs until Brick Nova's own
-//    AdMob App ID & Ad Units are provisioned in AdMob Console (NEVER reuse a
-//    sibling app's unit IDs). Swap LIVE_AD_UNITS + USE_LIVE_ADS = true once created.
+//  * Live iOS ad unit IDs under pub-8642308061772821.
+//  * Enforces Studio KB §16 Interstitial Cadence:
+//      - First session grace: >= 3 completed runs AND >= 180s (3 min) elapsed
+//      - Returning session warm-up: >= 75s (within 60-90s sweet spot)
+//      - Frequency: max 1 interstitial per 3 runs AND >= 120s cooldown
+//      - Session cap: max 3 interstitials per session
+//      - Never before Revive / Game Over resolution or mid-run
+//      - 120s + 2 runs cooldown after any completed Rewarded Ad
 //  * NEVER show HTML placeholder ads on native iOS; if not ready, skip cleanly.
 // ---------------------------------------------------------------------------
 
@@ -13,7 +18,6 @@ export const TEST_AD_UNITS = {
   isTesting: true,
 };
 
-// Fill with Brick Nova's dedicated AdMob iOS unit IDs under pub-8642308061772821 before App Store release.
 export const LIVE_AD_UNITS = {
   interstitial: 'ca-app-pub-8642308061772821/7928172342',
   rewarded: 'ca-app-pub-8642308061772821/9191639782',
@@ -29,34 +33,77 @@ export const ADMOB_IOS = {
 
 export const AD_PACING = {
   interstitialEveryNRuns: 3,
-  minSecondsBetweenInterstitials: 45,
-  adFreeFirstNRuns: 2,
-  adFreeOnboardingSec: 75,
+  minSecondsBetweenInterstitials: 120,
+  postRewardedCooldownSec: 120,
+  postRewardedMinRuns: 2,
+  firstSessionMinRuns: 3,
+  firstSessionMinSec: 180,
+  returningSessionWarmupSec: 75,
+  maxInterstitialsPerSession: 3,
   nativeLoadTimeoutMs: 15000,
   nativeShowTimeoutMs: 180000,
 };
 
+const SESSION_COUNT_KEY = 'brick_brash_session_count';
+
+function bumpSessionCount() {
+  try {
+    if (typeof localStorage === 'undefined') return 1;
+    const prev = parseInt(localStorage.getItem(SESSION_COUNT_KEY) || '0', 10);
+    const next = (Number.isFinite(prev) && prev > 0 ? prev : 0) + 1;
+    localStorage.setItem(SESSION_COUNT_KEY, String(next));
+    return next;
+  } catch {
+    return 1;
+  }
+}
+
 export function shouldShowInterstitial({
-  adsRemoved,
-  completedRuns,
-  runsSinceLastInterstitial,
-  sessionElapsedSec,
-  secSinceLastAd,
+  adsRemoved = false,
+  isFirstSession = true,
+  completedRuns = 0,
+  runsSinceLastInterstitial = 0,
+  runsSinceLastRewarded = 999,
+  interstitialsThisSession = 0,
+  sessionElapsedSec = 0,
+  secSinceLastInterstitial = 9999,
+  secSinceLastRewarded = 9999,
+  placement = 'post_win',
 }) {
   if (adsRemoved) return false;
-  if (completedRuns <= AD_PACING.adFreeFirstNRuns) return false;
-  if (sessionElapsedSec < AD_PACING.adFreeOnboardingSec) return false;
+  // §16: Never before Revive / on Game Over open or mid-run
+  if (placement === 'gameover_revive' || placement === 'mid_run') return false;
+  // §16: Max 3 interstitials per session
+  if (interstitialsThisSession >= AD_PACING.maxInterstitialsPerSession) return false;
+  // §16: First session grace (3 completed runs AND 3 min elapsed) vs Returning session warm-up (75s)
+  if (isFirstSession) {
+    if (completedRuns < AD_PACING.firstSessionMinRuns) return false;
+    if (sessionElapsedSec < AD_PACING.firstSessionMinSec) return false;
+  } else {
+    if (sessionElapsedSec < AD_PACING.returningSessionWarmupSec) return false;
+  }
+  // §16: At most 1 interstitial per 3 completed runs
   if (runsSinceLastInterstitial < AD_PACING.interstitialEveryNRuns) return false;
-  if (secSinceLastAd < AD_PACING.minSecondsBetweenInterstitials) return false;
+  // §16: 120s cooldown between interstitials
+  if (secSinceLastInterstitial < AD_PACING.minSecondsBetweenInterstitials) return false;
+  // §16: 120s + 2 runs cooldown after any rewarded ad
+  if (secSinceLastRewarded < AD_PACING.postRewardedCooldownSec) return false;
+  if (runsSinceLastRewarded < AD_PACING.postRewardedMinRuns) return false;
   return true;
 }
 
+let sessionCount = 1;
+let sessionCountInitialized = false;
 let completedRuns = 0;
 let runsSinceLastInterstitial = 0;
+let runsSinceLastRewarded = 999;
+let interstitialsThisSession = 0;
 const sessionStartedAt = Date.now();
-let lastAdAt = -1e9;
+let lastInterstitialAt = -1e12;
+let lastRewardedAt = -1e12;
 let busy = false;
 let adsRemoved = false;
+const adLog = [];
 const busyListeners = [];
 const setBusy = (b) => {
   busy = b;
@@ -142,6 +189,10 @@ const native = {
 export const ads = {
   init(removed = false) {
     adsRemoved = !!removed;
+    if (!sessionCountInitialized) {
+      sessionCountInitialized = true;
+      sessionCount = bumpSessionCount();
+    }
     if (isNative()) native.init();
   },
   setAdsRemoved(removed) {
@@ -153,15 +204,39 @@ export const ads = {
   isBusy() {
     return busy;
   },
-  async onRoundComplete() {
-    completedRuns++;
-    runsSinceLastInterstitial++;
-    const ok = shouldShowInterstitial({
-      adsRemoved,
+  getState() {
+    const now = Date.now();
+    return {
+      sessionCount,
+      isFirstSession: sessionCount <= 1,
       completedRuns,
       runsSinceLastInterstitial,
-      sessionElapsedSec: (Date.now() - sessionStartedAt) / 1000,
-      secSinceLastAd: (Date.now() - lastAdAt) / 1000,
+      runsSinceLastRewarded,
+      interstitialsThisSession,
+      sessionElapsedSec: (now - sessionStartedAt) / 1000,
+      secSinceLastInterstitial: (now - lastInterstitialAt) / 1000,
+      secSinceLastRewarded: (now - lastRewardedAt) / 1000,
+      adLog: [...adLog],
+    };
+  },
+  recordRunComplete() {
+    completedRuns++;
+    runsSinceLastInterstitial++;
+    runsSinceLastRewarded++;
+  },
+  async maybeShowInterstitial(placement = 'post_win') {
+    const now = Date.now();
+    const ok = shouldShowInterstitial({
+      adsRemoved,
+      isFirstSession: sessionCount <= 1,
+      completedRuns,
+      runsSinceLastInterstitial,
+      runsSinceLastRewarded,
+      interstitialsThisSession,
+      sessionElapsedSec: (now - sessionStartedAt) / 1000,
+      secSinceLastInterstitial: (now - lastInterstitialAt) / 1000,
+      secSinceLastRewarded: (now - lastRewardedAt) / 1000,
+      placement,
     });
     if (!ok || !isNative() || !native.interstitialReady || busy) return false;
     const A = admob();
@@ -170,7 +245,9 @@ export const ads = {
     try {
       await withTimeout(A.showInterstitial(), AD_PACING.nativeShowTimeoutMs, 'showInterstitial');
       runsSinceLastInterstitial = 0;
-      lastAdAt = Date.now();
+      interstitialsThisSession++;
+      lastInterstitialAt = Date.now();
+      adLog.push({ type: 'interstitial', placement, at: lastInterstitialAt });
       return true;
     } catch {
       return false;
@@ -180,12 +257,18 @@ export const ads = {
       native.preloadInterstitial();
     }
   },
+  async onRoundComplete(placement = 'post_win') {
+    this.recordRunComplete();
+    if (placement === 'gameover_revive') return false;
+    return this.maybeShowInterstitial(placement);
+  },
   async showRewarded(placement = 'revive') {
     if (busy) return false;
     if (!isNative()) {
       // Web / Playwright QA preview grants reward immediately (never shown on native iOS)
-      lastAdAt = Date.now();
-      runsSinceLastInterstitial = 0;
+      lastRewardedAt = Date.now();
+      runsSinceLastRewarded = 0;
+      adLog.push({ type: 'rewarded', placement, at: lastRewardedAt });
       return true;
     }
     const A = admob();
@@ -197,9 +280,13 @@ export const ads = {
       }
       if (!native.rewardedReady) return false;
       const res = await withTimeout(A.showRewardVideoAd(), AD_PACING.nativeShowTimeoutMs, 'showRewardVideoAd');
-      lastAdAt = Date.now();
-      runsSinceLastInterstitial = 0;
-      return !!(res && (res.amount > 0 || res.type));
+      const granted = !!(res && (res.amount > 0 || res.type));
+      if (granted) {
+        lastRewardedAt = Date.now();
+        runsSinceLastRewarded = 0;
+        adLog.push({ type: 'rewarded', placement, at: lastRewardedAt });
+      }
+      return granted;
     } catch {
       return false;
     } finally {

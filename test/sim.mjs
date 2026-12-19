@@ -12,7 +12,8 @@ import assert from 'node:assert/strict';
 import Matter from 'matter-js';
 import { BrickNovaEngine, FIXED_DT } from '../src/engine.js';
 import { ARENA, CAMPAIGN_LEVELS, CANNONS } from '../src/levels.js';
-import { shouldShowInterstitial } from '../src/ads.js';
+import { shouldShowInterstitial, AD_PACING } from '../src/ads.js';
+import { ECONOMY } from '../src/economy.js';
 import { IAP_PRODUCTS } from '../src/iap.js';
 
 function stepFrames(eng, frames) {
@@ -166,25 +167,94 @@ console.log('=== 4. Stage 1 Instant <10s Clear & All 18 Stages Solvability + Zer
   console.log(`  PASS: Anti-wipeout check — single off-target shot only smashed ${engWeak.demolitionPct}% (tower stands).`);
 }
 
-console.log('=== 5. Ad Pacing & StoreKit 2 IAP Catalog Checks ===');
+console.log('=== 5. KB §14 Economy, §16 Interstitial Cadence & StoreKit 2 IAP Checks ===');
 {
-  assert.equal(shouldShowInterstitial({ adsRemoved: true, completedRuns: 10, runsSinceLastInterstitial: 5, sessionElapsedSec: 200, secSinceLastAd: 200 }), false);
-  assert.equal(shouldShowInterstitial({ adsRemoved: false, completedRuns: 2, runsSinceLastInterstitial: 3, sessionElapsedSec: 200, secSinceLastAd: 200 }), false);
-  assert.equal(shouldShowInterstitial({ adsRemoved: false, completedRuns: 4, runsSinceLastInterstitial: 3, sessionElapsedSec: 120, secSinceLastAd: 60 }), true);
+  // --- §14 Tightened Economy Checks ---
+  assert.equal(ECONOMY.startingCoins, 15, 'starterCoins must be 15');
+  assert.deepEqual(ECONOMY.startingPowerups, { splitter: 1, mega: 0, quake: 0 }, 'starter inventory must be 1 Splitter max');
+  assert.deepEqual(ECONOMY.boosterCosts, { splitter: 80, mega: 90, quake: 100 }, 'booster costs must be 80/90/100');
+  assert.equal(ECONOMY.reviveCost, 130, 'reviveCost must be 130');
+  assert.equal(ECONOMY.shopAdCoins, 35, 'shopAdCoins must be 35');
 
+  // Campaign first-clear payouts: 5 + 2*stars -> 7 / 9 / 11
+  assert.deepEqual(ECONOMY.stageClearReward(1, 'campaign', 0), { coins: 7, kind: 'first' });
+  assert.deepEqual(ECONOMY.stageClearReward(2, 'campaign', 0), { coins: 9, kind: 'first' });
+  assert.deepEqual(ECONOMY.stageClearReward(3, 'campaign', 0), { coins: 11, kind: 'first' });
+
+  // Endless wave payouts: 6 + stars -> 7 / 8 / 9
+  assert.deepEqual(ECONOMY.stageClearReward(1, 'endless'), { coins: 7, kind: 'wave' });
+  assert.deepEqual(ECONOMY.stageClearReward(2, 'endless'), { coins: 8, kind: 'wave' });
+  assert.deepEqual(ECONOMY.stageClearReward(3, 'endless'), { coins: 9, kind: 'wave' });
+
+  // No replay farming: star upgrade pays delta only; pure replay pays <= 2c (1c)
+  assert.deepEqual(ECONOMY.stageClearReward(3, 'campaign', 1), { coins: 4, kind: 'improved' });
+  assert.deepEqual(ECONOMY.stageClearReward(2, 'campaign', 1), { coins: 2, kind: 'improved' });
+  const pureReplay = ECONOMY.stageClearReward(2, 'campaign', 2);
+  assert.equal(pureReplay.kind, 'replay');
+  assert.ok(pureReplay.coins <= 2, `Pure replay payout must be <= 2c, got ${pureReplay.coins}`);
+
+  // Scarcity gate ratios (typical 2-star clear = 9c)
+  const typicalPerRun = ECONOMY.stageClearCoins(2, 'campaign', 0);
+  const runsPerRevive = ECONOMY.reviveCost / typicalPerRun;
+  const runsPerBooster = Math.min(...Object.values(ECONOMY.boosterCosts)) / typicalPerRun;
+  assert.ok(runsPerRevive >= 10, `runsPerRevive must be >= 10, got ${runsPerRevive.toFixed(1)}`);
+  assert.ok(runsPerBooster >= 7, `runsPerBooster must be >= 7, got ${runsPerBooster.toFixed(1)}`);
+
+  // Armory cosmetic tiers: 400 / 800 / 1600 / 3000
+  const paidCannons = CANNONS.filter((c) => c.cost > 0).map((c) => c.cost);
+  assert.deepEqual(paidCannons, [400, 800, 1600, 3000], 'Armory cosmetic tiers must be 400/800/1600/3000');
+
+  // --- §16 Interstitial Cadence Checks ---
+  assert.equal(AD_PACING.minSecondsBetweenInterstitials, 120, 'Interstitial cooldown must be 120s');
+  assert.equal(AD_PACING.postRewardedCooldownSec, 120, 'Post-rewarded cooldown must be 120s');
+  assert.equal(AD_PACING.maxInterstitialsPerSession, 3, 'Max interstitials per session must be 3');
+  assert.ok(AD_PACING.returningSessionWarmupSec >= 60 && AD_PACING.returningSessionWarmupSec <= 90, 'Returning warm-up must be 60-90s');
+
+  const okBase = {
+    adsRemoved: false,
+    isFirstSession: true,
+    completedRuns: 3,
+    runsSinceLastInterstitial: 3,
+    runsSinceLastRewarded: 5,
+    interstitialsThisSession: 0,
+    sessionElapsedSec: 185,
+    secSinceLastInterstitial: 300,
+    secSinceLastRewarded: 300,
+    placement: 'post_win',
+  };
+  assert.equal(shouldShowInterstitial(okBase), true, 'Valid first-session post-grace interstitial must be allowed');
+  // Remove Ads blocks
+  assert.equal(shouldShowInterstitial({ ...okBase, adsRemoved: true }), false);
+  // First-session grace: < 3 runs OR < 180s blocked
+  assert.equal(shouldShowInterstitial({ ...okBase, completedRuns: 2 }), false);
+  assert.equal(shouldShowInterstitial({ ...okBase, sessionElapsedSec: 175 }), false);
+  // Returning session warm-up: < 75s blocked, >= 75s allowed (even with < 180s elapsed)
+  assert.equal(shouldShowInterstitial({ ...okBase, isFirstSession: false, sessionElapsedSec: 55 }), false);
+  assert.equal(shouldShowInterstitial({ ...okBase, isFirstSession: false, sessionElapsedSec: 80 }), true);
+  // 120s cooldown between interstitials
+  assert.equal(shouldShowInterstitial({ ...okBase, secSinceLastInterstitial: 119 }), false);
+  assert.equal(shouldShowInterstitial({ ...okBase, secSinceLastInterstitial: 120 }), true);
+  // Max 3 interstitials per session
+  assert.equal(shouldShowInterstitial({ ...okBase, interstitialsThisSession: 3 }), false);
+  // Never before Revive or mid-run
+  assert.equal(shouldShowInterstitial({ ...okBase, placement: 'gameover_revive' }), false);
+  assert.equal(shouldShowInterstitial({ ...okBase, placement: 'mid_run' }), false);
+  // 120s + 2 runs post-rewarded cooldown
+  assert.equal(shouldShowInterstitial({ ...okBase, secSinceLastRewarded: 90 }), false);
+  assert.equal(shouldShowInterstitial({ ...okBase, runsSinceLastRewarded: 1 }), false);
+
+  // --- StoreKit 2 IAP Catalog Checks ---
   assert.equal(IAP_PRODUCTS.length, 5, 'Must have 5 StoreKit 2 IAP products');
   for (const p of IAP_PRODUCTS) {
     assert.ok(p.id.startsWith('com.riverdevelopment.bricknova.'), `Bad product ID: ${p.id}`);
     assert.ok(p.description.length <= 55, `IAP description exceeds 55-char ASC limit (${p.description.length}): ${p.description}`);
   }
-  // §14 Economy QA Gate checks
   const starterPack = IAP_PRODUCTS.find((p) => p.id.endsWith('.starter_pack'));
   assert.equal(starterPack.grant.adsRemoved, true, 'Starter Pack must grant Remove Ads');
   assert.equal(starterPack.grant.coins, 500, 'Starter Pack must grant 500 coins');
   assert.equal(starterPack.grant.exclusiveCannon, 'hyperion_core', 'Starter Pack must grant exclusive cannon');
-  const paidCannons = CANNONS.filter((c) => c.cost > 0).map((c) => c.cost);
-  assert.deepEqual(paidCannons, [300, 600, 1200, 2500], 'Armory cosmetic tiers must be 300/600/1200/2500');
-  console.log('  PASS: Ad pacing, §14 economy tiers (300/600/1200/2500), Starter Pack & all 5 IAP descriptions <= 55 chars.');
+
+  console.log(`  PASS: §14 tight economy (starter 15c, runs/revive=${runsPerRevive.toFixed(1)}, runs/booster=${runsPerBooster.toFixed(1)}, no replay farming, cannons 400/800/1600/3000) & §16 interstitial cadence (120s cooldown, 3-run+3m first grace, 75s return warmup, max 3/session, 120s post-rewarded, never before Revive) verified!`);
 }
 
 console.log('\nALL PHYSICS & MONETIZATION SIMULATION CHECKS PASSED!');

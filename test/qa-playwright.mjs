@@ -357,6 +357,20 @@ async function runDeviceQA(browser, url, device) {
   // 7. Shop modal + Restore Purchases screenshot
   await page.click('#hudCoinsBtn');
   await page.waitForSelector('#shopModal:not(.hidden)');
+  const shopAdText = await page.textContent('#shopFreeCoinsBtn');
+  assert.ok(shopAdText && shopAdText.includes('+35'), `${name}: Shop ad button must show +35 COINS, got: ${shopAdText}`);
+  const econSnap = await page.evaluate(() => ({
+    starterCoins: window.__brickNova.ECONOMY.startingCoins,
+    boosterCosts: window.__brickNova.ECONOMY.boosterCosts,
+    reviveCost: window.__brickNova.ECONOMY.reviveCost,
+    shopAdCoins: window.__brickNova.ECONOMY.shopAdCoins,
+    adState: window.__brickNova.ads.getState(),
+  }));
+  assert.equal(econSnap.starterCoins, 15, `${name}: startingCoins must be 15`);
+  assert.deepEqual(econSnap.boosterCosts, { splitter: 80, mega: 90, quake: 100 }, `${name}: boosterCosts must be 80/90/100`);
+  assert.equal(econSnap.reviveCost, 130, `${name}: reviveCost must be 130`);
+  assert.equal(econSnap.shopAdCoins, 35, `${name}: shopAdCoins must be 35`);
+  assert.equal(econSnap.adState.interstitialsThisSession, 0, `${name}: §16 0 interstitials allowed during first-session grace`);
   await page.click('#restoreBtn');
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-05-shop.png`) });
@@ -390,6 +404,10 @@ async function runDeviceQA(browser, url, device) {
   const stillLocked = await page.evaluate(() => document.getElementById('shopModal').classList.contains('hidden'));
   assert.equal(stillLocked, true, `${name}: KB §13 Game Over buttons must ignore clicks during 700ms lockout`);
   await page.waitForTimeout(650);
+  const goReviveText = await page.textContent('#reviveCoinsBtn');
+  assert.ok(goReviveText && goReviveText.includes('130 COINS'), `${name}: Game Over revive button must show 130 COINS, got: ${goReviveText}`);
+  const goInterstitials = await page.evaluate(() => window.__brickNova.ads.getState().interstitialsThisSession);
+  assert.equal(goInterstitials, 0, `${name}: §16 0 interstitials may fire before Revive on Game Over`);
   await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-07-gameover.png`) });
 
   // Game Over -> Shop -> Close Shop must restore Game Over modal (never freeze!)

@@ -9,20 +9,11 @@ import { BrickNovaRenderer } from './renderer.js';
 import { sound } from './audio.js';
 import { ads } from './ads.js';
 import { iap, IAP_PRODUCTS } from './iap.js';
+import { ECONOMY } from './economy.js';
+export { ECONOMY };
 
 const STORAGE_KEY = 'brick_nova_save_v2';
 const TIP_SEEN_KEY = 'bricknova_tip_seen';
-
-// §14 Tightened Economy Constants (Zero Coin-Inflation Rule)
-export const ECONOMY = {
-  startingCoins: 30,
-  startingPowerups: { splitter: 1, mega: 0, quake: 0 },
-  reviveCost: 120,
-  boosterCosts: { splitter: 60, quake: 75, mega: 90 },
-  shopAdCoins: 60,
-  stageClearCoins: (stars, mode) =>
-    mode === 'endless' ? 12 + Math.min(4, stars) : 10 + 3 * Math.max(1, Math.min(3, stars)),
-};
 
 const DEFAULT_SAVE = {
   coins: ECONOMY.startingCoins,
@@ -301,14 +292,15 @@ function showStageClear(info) {
   sound.haptic('success');
 
   const stageNum = info.stageIndex + 1;
-  const coinsEarned = ECONOMY.stageClearCoins(info.stars, info.mode);
+  const prevBest = info.mode === 'campaign' ? (save.starsByStage[stageNum] || 0) : 0;
+  const reward = ECONOMY.stageClearReward(info.stars, info.mode, prevBest);
+  const coinsEarned = reward.coins;
   lastClearCoinsEarned = coinsEarned;
   doubledClearCoins = false;
   save.coins += coinsEarned;
 
   if (info.mode === 'campaign') {
-    const prev = save.starsByStage[stageNum] || 0;
-    if (info.stars > prev) save.starsByStage[stageNum] = info.stars;
+    if (info.stars > prevBest) save.starsByStage[stageNum] = info.stars;
     if (info.stageIndex + 1 > save.highestStage && info.stageIndex + 1 < CAMPAIGN_LEVELS.length) {
       save.highestStage = info.stageIndex + 1;
     }
@@ -318,24 +310,36 @@ function showStageClear(info) {
   persistSave();
   syncAllUI();
 
-  $('clearTitle').textContent = info.mode === 'endless' ? `WAVE ${stageNum} CLEAR` : `STAGE ${stageNum} CLEAR`;
+  const clearHeading = info.mode === 'endless'
+    ? `WAVE ${stageNum} CLEAR`
+    : reward.kind === 'replay'
+      ? `STAGE ${stageNum} REPLAY`
+      : reward.kind === 'improved'
+        ? `STAGE ${stageNum} NEW BEST!`
+        : `STAGE ${stageNum} CLEAR`;
+  $('clearTitle').textContent = clearHeading;
   $('clearScore').textContent = String(info.stageScore);
   $('clearShots').textContent = String(info.shotsLeft);
-  $('clearCoins').textContent = `+${coinsEarned}`;
-  $('doubleCoinsBtn').classList.remove('hidden');
+  $('clearCoins').textContent =
+    reward.kind === 'replay'
+      ? `+${coinsEarned} (REPLAY)`
+      : reward.kind === 'improved'
+        ? `+${coinsEarned} (STAR UP)`
+        : `+${coinsEarned}`;
+  $('doubleCoinsBtn').classList.toggle('hidden', reward.kind === 'replay');
   $('nextStageBtn').textContent = info.mode === 'endless' ? `NEXT WAVE (${stageNum + 1})` : 'NEXT STAGE';
 
   const starsHtml = [1, 2, 3]
     .map((n) => {
       const lit = n <= info.stars;
-      return `<svg viewBox="0 0 32 32"><polygon points="16,3 20,12 29,13 22,19 24,28 16,23 8,28 10,19 3,13 12,12" fill="${lit ? 'url(#bn-gold)' : 'rgba(255,255,255,0.16)'}" stroke="${lit ? '#FFF7CC' : 'rgba(255,255,255,0.25)'}" stroke-width="1.6"/></svg>`;
+      return `<svg class="star-svg${lit ? ' lit' : ''}" viewBox="0 0 36 36"><polygon points="18,3 22.8,12.8 33.6,14.4 25.8,22 27.6,32.7 18,27.6 8.4,32.7 10.2,22 2.4,14.4 13.2,12.8" fill="${lit ? 'url(#bn-gold)' : 'rgba(148,163,184,0.22)'}" stroke="${lit ? '#FFF7CC' : 'rgba(148,163,184,0.35)'}" stroke-width="1.6"/></svg>`;
     })
     .join('');
   $('clearStars').innerHTML = starsHtml;
 
   hideAllModals();
   clearModal.classList.remove('hidden');
-  ads.onRoundComplete();
+  ads.recordRunComplete();
 }
 
 function showGameOver(info) {
@@ -365,7 +369,8 @@ function showGameOver(info) {
 
   hideAllModals();
   gameOverModal.classList.remove('hidden');
-  ads.onRoundComplete();
+  // §16: Never show an interstitial before Revive is resolved
+  ads.recordRunComplete();
 }
 
 function renderArmory() {
@@ -431,7 +436,7 @@ function renderShop() {
         <h3>Watch Ad for +${ECONOMY.shopAdCoins} Coins</h3>
         <p>Short rewarded video — instant Nova Coins.</p>
       </div>
-      <button id="shopFreeCoinsBtn" class="item-buy-btn shop-ad-btn">+${ECONOMY.shopAdCoins} FREE</button>
+      <button id="shopFreeCoinsBtn" class="item-buy-btn shop-ad-btn">+${ECONOMY.shopAdCoins} COINS</button>
     </div>
   `;
   const iapCards = IAP_PRODUCTS.map((p) => {
@@ -721,8 +726,9 @@ $('pauseTitleBtn').addEventListener('click', () => {
 });
 
 // Stage Clear buttons
-$('nextStageBtn').addEventListener('click', () => {
+$('nextStageBtn').addEventListener('click', async () => {
   sound.play('click');
+  await ads.maybeShowInterstitial('post_win');
   startStage(engine.stageIndex + 1, engine.mode, false);
 });
 $('doubleCoinsBtn').addEventListener('click', async () => {
@@ -738,16 +744,18 @@ $('doubleCoinsBtn').addEventListener('click', async () => {
     syncAllUI();
   }
 });
-$('clearReplayBtn').addEventListener('click', () => {
+$('clearReplayBtn').addEventListener('click', async () => {
   sound.play('click');
+  await ads.maybeShowInterstitial('post_win');
   startStage(engine.stageIndex, engine.mode, false);
 });
-$('clearMenuBtn').addEventListener('click', () => {
+$('clearMenuBtn').addEventListener('click', async () => {
   sound.play('click');
+  await ads.maybeShowInterstitial('post_win');
   returnToTitle();
 });
 
-// Game Over / Near-Miss Continue buttons (§14: 120c or Watch Ad; §13: 700ms lockout)
+// Game Over / Near-Miss Continue buttons (§14: 130c or Watch Ad; §13: 700ms lockout)
 $('reviveAdBtn').addEventListener('click', async () => {
   if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
@@ -769,9 +777,10 @@ $('reviveCoinsBtn').addEventListener('click', () => {
     syncAllUI();
   }
 });
-$('goRetryBtn').addEventListener('click', () => {
+$('goRetryBtn').addEventListener('click', async () => {
   if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
+  await ads.maybeShowInterstitial('post_loss_exit');
   startStage(engine.stageIndex, engine.mode, false);
 });
 $('goShopBtn').addEventListener('click', () => {
@@ -780,9 +789,10 @@ $('goShopBtn').addEventListener('click', () => {
   renderShop();
   openOverlayModal(shopModal, gameOverModal);
 });
-$('goMenuBtn').addEventListener('click', () => {
+$('goMenuBtn').addEventListener('click', async () => {
   if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
+  await ads.maybeShowInterstitial('post_loss_exit');
   returnToTitle();
 });
 
@@ -811,6 +821,7 @@ window.__brickNova = {
   renderer,
   save,
   ECONOMY,
+  ads,
   startStage,
   returnToTitle,
   getArenaPointScreen: (ax, ay) => renderer.arenaToScreen(ax, ay),
