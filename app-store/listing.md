@@ -1,4 +1,4 @@
-# Brick Nova: Cannon Smash — App Store Listing
+# Brick Brash: Cannon Smash — App Store Listing
 
 - **Bundle ID:** `com.riverdevelopment.bricknova`
 - **Primary Category:** Games → Action
@@ -10,7 +10,7 @@
 - **Contact Email:** `80riveronpc+RiverDevelopment@gmail.com`
 
 ## Title (30 chars max)
-`Brick Nova: Cannon Smash` (24 chars)
+`Brick Brash: Cannon Smash` (24 chars)
 
 ## Subtitle (30 chars max)
 `Physics Tower & Crystal Blast` (29 chars)
@@ -24,7 +24,7 @@ Aim, fire & shatter glowing crystal towers! Trigger Prism 3x mid-air splits, Cha
 ## Description
 Line up the glowing laser arc, release, and watch towering crystal fortresses topple in a shower of glass shards, neon paint splashes, and chain-reaction explosions!
 
-**Brick Nova: Cannon Smash** combines razor-sharp 1:1 drag-to-aim cannon precision with tactile 2D rigid-body physics across 18 handcrafted sky arenas and an Endless Demolition mode.
+**Brick Brash: Cannon Smash** combines razor-sharp 1:1 drag-to-aim cannon precision with tactile 2D rigid-body physics across 18 handcrafted sky arenas and an Endless Demolition mode.
 
 **SIGNATURE TWISTS**
 • **Prism 3x Split:** Tap mid-flight to refract your plasma orb into three angled shots.

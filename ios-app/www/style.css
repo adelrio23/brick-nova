@@ -921,3 +921,20 @@ html, body {
     height: 18px;
   }
 }
+
+/* ---------- KB §15 BOOSTER WIGGLE & KB §13 GAME OVER INPUT LOCKOUT ---------- */
+@keyframes btnWiggle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+.wiggle {
+  animation: btnWiggle 0.32s ease;
+}
+
+.input-locked {
+  pointer-events: none !important;
+}

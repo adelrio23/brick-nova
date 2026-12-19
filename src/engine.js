@@ -261,7 +261,7 @@ export class BrickNovaEngine {
       Sleeping.set(b, false);
       const dir = (b.position.x > 415 ? 1 : -1) * 0.018 * b.mass;
       Body.applyForce(b, b.position, { x: dir, y: -0.042 * b.mass });
-      this._damageBlock(b, gb.type === 'glass' ? 24 : 16, 'quake');
+      this._damageBlock(b, gb.type === 'glass' ? 20 : 14, 'quake');
     }
     this._addFloatingText(415, 240, 'SEISMIC QUAKE!', '#FFD166');
     this._checkStageProgress();
@@ -553,11 +553,13 @@ export class BrickNovaEngine {
           }
 
           const isMega = pd.ammo === 'mega';
-          const dmg = impactSpeed * (isMega ? 9.5 : 3.9);
+          const isSplitChild = pd.ammo === 'split_child';
+          const mult = isMega ? 3.2 : isSplitChild ? 1.7 : 2.35;
+          const dmg = impactSpeed * mult;
           this._damageBlock(block, dmg, isMega ? 'mega' : 'hit');
 
-          if (isMega && pd.impacts <= 2) {
-            this._radialBlast(proj.position.x, proj.position.y, 130, 58, 0.055, '#FFD166', 'MEGA NOVA!');
+          if (isMega && pd.impacts === 1) {
+            this._radialBlast(proj.position.x, proj.position.y, 108, 42, 0.052, '#FFD166', 'MEGA BLAST!');
           }
         }
       } else if (isBlockA && isBlockB) {
@@ -566,8 +568,8 @@ export class BrickNovaEngine {
           bodyA.velocity.x - bodyB.velocity.x,
           bodyA.velocity.y - bodyB.velocity.y
         );
-        if (relSpeed > 2.4) {
-          const dmg = (relSpeed - 2.0) * 5.2;
+        if (relSpeed > 3.5) {
+          const dmg = (relSpeed - 3.0) * 2.4;
           this._damageBlock(bodyA, dmg, 'crush');
           this._damageBlock(bodyB, dmg, 'crush');
         }
@@ -575,8 +577,8 @@ export class BrickNovaEngine {
         if (!this.towerAwake) continue;
         const block = isBlockA ? bodyA : bodyB;
         const spd = Math.hypot(block.velocity.x, block.velocity.y);
-        if (spd > 3.6) {
-          this._damageBlock(block, (spd - 3.0) * 6.5, 'fall');
+        if (spd > 4.8) {
+          this._damageBlock(block, (spd - 4.2) * 3.0, 'fall');
         }
       }
     }
@@ -623,11 +625,11 @@ export class BrickNovaEngine {
     this._addFloatingText(x, y - 10, label, gb.type === 'tnt' ? '#FFD166' : '#FFFFFF');
 
     if (gb.type === 'tnt') {
-      this._radialBlast(x, y, 195, 76, 0.095, '#FF6B35', 'NOVA BLAST!');
+      this._radialBlast(x, y, 125, 52, 0.075, '#FF6B35', 'TNT BLAST!');
       this.cb.onSound('tnt');
       this.cb.onHaptic('heavy');
     } else if (gb.type === 'lightning') {
-      this._triggerChainLightning(x, y, body);
+      this._triggerChainLightning(x, y, body, source === 'lightning' ? 1 : 0);
       this.cb.onSound('lightning');
       this.cb.onHaptic('medium');
     } else if (gb.type === 'paint') {
@@ -692,19 +694,20 @@ export class BrickNovaEngine {
         const fx = (dx / dist) * maxForce * falloff * b.mass;
         const fy = ((dy / dist) - 0.35) * maxForce * falloff * b.mass;
         Body.applyForce(b, b.position, { x: fx, y: fy });
-        this._damageBlock(b, maxDamage * (0.45 + 0.55 * falloff), 'blast');
+        this._damageBlock(b, maxDamage * (0.20 + 0.80 * falloff), 'blast');
       }
     }
   }
 
-  _triggerChainLightning(cx, cy, sourceBody) {
+  _triggerChainLightning(cx, cy, sourceBody, depth = 0) {
+    if (depth >= 2) return;
     const { Body, Sleeping } = this.Matter;
     const candidates = this.blocks
       .filter((b) => b !== sourceBody && b.gameBlock && !b.gameBlock.destroyed)
       .map((b) => ({ b, d: Math.hypot(b.position.x - cx, b.position.y - cy) }))
-      .filter((item) => item.d < 235)
+      .filter((item) => item.d < 165)
       .sort((a, b) => a.d - b.d)
-      .slice(0, 4);
+      .slice(0, 3);
 
     if (candidates.length > 0) {
       this._addFloatingText(cx, cy - 34, `CHAIN ZAP x${candidates.length}!`, '#57F2FF');
@@ -722,7 +725,7 @@ export class BrickNovaEngine {
         seed: Math.random() * 1000,
       });
       Body.applyForce(b, b.position, { x: (Math.random() - 0.5) * 0.02 * b.mass, y: -0.025 * b.mass });
-      this._damageBlock(b, 44, 'lightning');
+      this._damageBlock(b, 28, 'lightning');
     }
   }
 
@@ -764,15 +767,15 @@ export class BrickNovaEngine {
       const dx = b.position.x - cx;
       const dy = b.position.y - cy;
       const dist = Math.hypot(dx, dy);
-      if (dist < 140) {
+      if (dist < 105) {
         Sleeping.set(b, false);
         gb.paintTint = color;
-        const falloff = 1 - dist / 140;
+        const falloff = 1 - dist / 105;
         Body.applyForce(b, b.position, {
-          x: (dx / Math.max(1, dist)) * 0.03 * falloff * b.mass,
-          y: -0.02 * falloff * b.mass,
+          x: (dx / Math.max(1, dist)) * 0.022 * falloff * b.mass,
+          y: -0.015 * falloff * b.mass,
         });
-        this._damageBlock(b, 20 * falloff, 'paint');
+        this._damageBlock(b, 14 * falloff, 'paint');
       }
     }
   }

@@ -560,20 +560,38 @@ export class BrickNovaRenderer {
       ctx.globalAlpha = 1;
     }
 
-    // Progressive fracture cracks when damaged
-    if (dmgRatio > 0.28) {
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
-      ctx.lineWidth = 1.8;
+    // Crisp progressive fracture cracks & chipping at <75% and <40% HP
+    if (dmgRatio > 0.25) {
+      // Subtle darkening / wear tint
+      ctx.fillStyle = `rgba(15, 23, 42, ${dmgRatio > 0.60 ? 0.26 : 0.13})`;
       ctx.beginPath();
-      ctx.moveTo(-w * 0.28, -h * 0.25);
-      ctx.lineTo(0, -h * 0.04);
-      ctx.lineTo(w * 0.22, h * 0.2);
-      if (dmgRatio > 0.58) {
-        ctx.moveTo(w * 0.24, -h * 0.26);
-        ctx.lineTo(-w * 0.04, h * 0.06);
-        ctx.lineTo(-w * 0.26, h * 0.26);
+      ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.32, -h * 0.28);
+      ctx.lineTo(-w * 0.06, -h * 0.05);
+      ctx.lineTo(w * 0.24, h * 0.22);
+      ctx.moveTo(-w * 0.06, -h * 0.05);
+      ctx.lineTo(w * 0.14, -h * 0.24);
+      if (dmgRatio > 0.60) {
+        ctx.moveTo(w * 0.30, -h * 0.30);
+        ctx.lineTo(0, h * 0.04);
+        ctx.lineTo(-w * 0.30, h * 0.28);
+        ctx.moveTo(0, h * 0.04);
+        ctx.lineTo(w * 0.06, h * 0.34);
       }
       ctx.stroke();
+
+      // Subtle crisp micro damage bar on damaged blocks so multi-hit progress reads instantly
+      const bw = Math.max(18, w - 14);
+      const hpRatio = Math.max(0.05, hp / maxHp);
+      ctx.fillStyle = 'rgba(10, 16, 32, 0.72)';
+      ctx.fillRect(-bw / 2, h / 2 - 7, bw, 4);
+      ctx.fillStyle = hpRatio > 0.4 ? '#FDE047' : '#F87171';
+      ctx.fillRect(-bw / 2, h / 2 - 7, bw * hpRatio, 4);
     }
 
     // Crisp hit flash

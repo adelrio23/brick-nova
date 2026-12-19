@@ -146,13 +146,24 @@ console.log('=== 4. Stage 1 Instant <10s Clear & All 18 Stages Solvability + Zer
 
     assert.equal(eng.state, 'stageclear', `Stage ${i + 1} (${CAMPAIGN_LEVELS[i].name}) failed to clear (demo=${eng.demolitionPct}%, shotsUsed=${shotsUsed})`);
     if (i === 0) {
-      assert.ok(shotsUsed <= 2, `Stage 1 should clear in <=2 shots, took ${shotsUsed}`);
-      console.log(`  Stage 1 cleared in ${shotsUsed} shot(s) with ${eng.getStarRating()} stars (${eng.demolitionPct}% smashed)!`);
+      assert.ok(shotsUsed >= 2 && shotsUsed <= 4, `Stage 1 should require 2-4 aimed shots (no 1-shot wipeout), took ${shotsUsed}`);
+      console.log(`  Stage 1 cleared in ${shotsUsed} aimed shot(s) with ${eng.getStarRating()} stars (${eng.demolitionPct}% smashed)!`);
     }
     clearedCount++;
   }
   const elapsed = (performance.now() - t0).toFixed(0);
   console.log(`  PASS: ${clearedCount}/${CAMPAIGN_LEVELS.length} campaign stages cleared cleanly with 0 stuck balls in ${elapsed}ms.`);
+}
+
+// Anti-1-shot-wipeout check: a single weak/off-target shot on Stage 1 must NOT wipe the tower
+{
+  const engWeak = new BrickNovaEngine(Matter);
+  engWeak.loadStage(0, 'campaign');
+  engWeak.fire(-0.55, 0.55, 'standard'); // off-target lob
+  stepFrames(engWeak, 200);
+  assert.notEqual(engWeak.state, 'stageclear', 'A single off-target shot must NOT wipe Stage 1!');
+  assert.ok(engWeak.demolitionPct < 70, `Off-target shot dealt too much wipeout (${engWeak.demolitionPct}%)`);
+  console.log(`  PASS: Anti-wipeout check — single off-target shot only smashed ${engWeak.demolitionPct}% (tower stands).`);
 }
 
 console.log('=== 5. Ad Pacing & StoreKit 2 IAP Catalog Checks ===');

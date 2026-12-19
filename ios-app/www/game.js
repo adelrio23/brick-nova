@@ -116,6 +116,8 @@ let returnModalAfterOverlay = null;
 let lastClearCoinsEarned = 0;
 let doubledClearCoins = false;
 let pendingBoosterType = null;
+let declinedBoosterRun = false; // KB §15: once declined in a run, further empty taps only wiggle
+let gameOverLockUntil = 0;      // KB §13: 700ms input lockout on Game Over open
 
 // Apply saved settings & cannon power
 sound.setMuted(save.muted);
@@ -204,6 +206,8 @@ function returnToTitle() {
 
 function startStage(stageIndex, mode = selectedMode, resetScore = false) {
   selectedMode = mode;
+  declinedBoosterRun = false;
+  gameOverLockUntil = 0;
   engine.cancelAim();
   activePointerId = null;
   returnModalAfterOverlay = null;
@@ -347,6 +351,18 @@ function showGameOver(info) {
     ? `+2 EXTRA SHOTS (${ECONOMY.reviveCost} COINS)`
     : `+2 EXTRA SHOTS (NEED ${ECONOMY.reviveCost} COINS)`;
   $('reviveCoinsBtn').className = canAfford ? 'cta-primary' : 'cta-secondary';
+  $('reviveCoinsBtn').disabled = !canAfford;
+  $('reviveCoinsBtn').style.opacity = canAfford ? '1' : '0.58';
+
+  // KB §13: 700ms input lockout on Game Over overlay so stray end-of-shot taps never misfire
+  gameOverLockUntil = performance.now() + 700;
+  const goCard = gameOverModal.querySelector('.modal-card');
+  if (goCard) {
+    goCard.classList.add('input-locked');
+    clearTimeout(goCard._lockTimer);
+    goCard._lockTimer = setTimeout(() => goCard.classList.remove('input-locked'), 700);
+  }
+
   hideAllModals();
   gameOverModal.classList.remove('hidden');
   ads.onRoundComplete();
@@ -622,7 +638,19 @@ function usePowerUp(type) {
     return;
   }
 
-  // Short on coins -> offer Watch 1 Rewarded Ad for 1 Free Booster!
+  // KB §15: If player already declined shortfall sheet this run, only wiggle the button (zero repeat modal!)
+  if (declinedBoosterRun) {
+    const btnMap = { splitter: $('pwSplitter'), mega: $('pwMega'), quake: $('pwQuake') };
+    const b = btnMap[type];
+    if (b) {
+      b.classList.remove('wiggle');
+      void b.offsetWidth;
+      b.classList.add('wiggle');
+    }
+    return;
+  }
+
+  // First explicit tap on empty/unaffordable booster this run -> show clean shortfall sheet
   pendingBoosterType = type;
   if (engine.state === 'aiming' || engine.state === 'firing') engine.pause();
   $('boosterAdTitle').textContent = `FREE ${BOOSTER_LABELS[type].toUpperCase()}`;
@@ -657,6 +685,7 @@ $('boosterAdShopBtn').addEventListener('click', () => {
 });
 $('boosterAdCloseBtn').addEventListener('click', () => {
   sound.play('click');
+  declinedBoosterRun = true;
   pendingBoosterType = null;
   closeOverlayModal();
 });
@@ -718,8 +747,9 @@ $('clearMenuBtn').addEventListener('click', () => {
   returnToTitle();
 });
 
-// Game Over / Near-Miss Continue buttons (§14: 120c or Watch Ad)
+// Game Over / Near-Miss Continue buttons (§14: 120c or Watch Ad; §13: 700ms lockout)
 $('reviveAdBtn').addEventListener('click', async () => {
+  if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
   const ok = await ads.showRewarded('revive');
   if (ok) {
@@ -729,6 +759,7 @@ $('reviveAdBtn').addEventListener('click', async () => {
   }
 });
 $('reviveCoinsBtn').addEventListener('click', () => {
+  if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
   if (save.coins >= ECONOMY.reviveCost) {
     save.coins -= ECONOMY.reviveCost;
@@ -736,21 +767,21 @@ $('reviveCoinsBtn').addEventListener('click', () => {
     hideAllModals();
     engine.addExtraShots(2);
     syncAllUI();
-  } else {
-    renderShop();
-    openOverlayModal(shopModal, gameOverModal);
   }
 });
 $('goRetryBtn').addEventListener('click', () => {
+  if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
   startStage(engine.stageIndex, engine.mode, false);
 });
 $('goShopBtn').addEventListener('click', () => {
+  if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
   renderShop();
   openOverlayModal(shopModal, gameOverModal);
 });
 $('goMenuBtn').addEventListener('click', () => {
+  if (performance.now() < gameOverLockUntil) return;
   sound.play('click');
   returnToTitle();
 });

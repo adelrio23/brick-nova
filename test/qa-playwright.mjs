@@ -175,6 +175,14 @@ async function runDeviceQA(browser, url, device) {
   assert.equal(layoutCheck.overflow, false, `${name}: horizontal overflow detected`);
   assert.equal(layoutCheck.hasEmoji, false, `${name}: system emoji detected in UI`);
 
+  // Verify Brick Brash display name (while keeping com.riverdevelopment.bricknova bundle ID)
+  const branding = await page.evaluate(() => ({
+    title: document.title,
+    logo: document.querySelector('.game-logo')?.textContent?.trim(),
+  }));
+  assert.ok(branding.title.includes('Brick Brash'), `${name}: <title> must include Brick Brash, got ${branding.title}`);
+  assert.equal(branding.logo, 'BRICK BRASH', `${name}: Title logo must be BRICK BRASH`);
+
   // 1. Title screen screenshot
   await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-01-title.png`) });
 
@@ -211,7 +219,7 @@ async function runDeviceQA(browser, url, device) {
   await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-03-action-smash.png`) });
 
   // Wait for shot 1 to settle; fire a second shot if needed to clear Stage 1 cleanly
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     for (let w = 0; w < 35; w++) {
       const st = await page.evaluate(() => window.__brickNova.engine.state);
       if (st === 'stageclear' || st === 'aiming') break;
@@ -323,6 +331,23 @@ async function runDeviceQA(browser, url, device) {
   await page.evaluate(() => window.__brickNova.startStage(2, 'campaign', false));
   await page.waitForTimeout(150);
 
+  // 5b. KB §15 Booster Shortfall "Declined This Run" Check (Mega-Nova has 0 stock & <90c coins)
+  await page.click('#pwMega');
+  await page.waitForSelector('#boosterAdModal:not(.hidden)');
+  await page.click('#boosterAdCloseBtn');
+  await page.waitForTimeout(120);
+  const closedAfterDecline = await page.evaluate(() => document.getElementById('boosterAdModal').classList.contains('hidden'));
+  assert.equal(closedAfterDecline, true, `${name}: closing shortfall sheet must hide it`);
+  // Second tap on empty booster in SAME run must NOT reopen modal — only wiggle!
+  await page.click('#pwMega');
+  await page.waitForTimeout(120);
+  const stayedClosedAndWiggled = await page.evaluate(() => ({
+    modalHidden: document.getElementById('boosterAdModal').classList.contains('hidden'),
+    hasWiggle: document.getElementById('pwMega').classList.contains('wiggle'),
+  }));
+  assert.equal(stayedClosedAndWiggled.modalHidden, true, `${name}: KB §15 second tap on empty booster must NOT reopen modal in same run`);
+  assert.equal(stayedClosedAndWiggled.hasWiggle, true, `${name}: KB §15 second tap should trigger button wiggle`);
+
   // 6. Help (?) modal check
   await page.click('#helpBtn');
   await page.waitForSelector('#helpModal:not(.hidden)');
@@ -358,7 +383,13 @@ async function runDeviceQA(browser, url, device) {
     eng.endSequenceTimer = 0.05;
   });
   await page.waitForSelector('#gameOverModal:not(.hidden)', { timeout: 3000 });
-  await page.waitForTimeout(150);
+  // KB §13: 700ms Game Over input lockout check — click right after open (~60ms) must be ignored!
+  await page.waitForTimeout(60);
+  await page.evaluate(() => document.getElementById('goShopBtn').click());
+  await page.waitForTimeout(80);
+  const stillLocked = await page.evaluate(() => document.getElementById('shopModal').classList.contains('hidden'));
+  assert.equal(stillLocked, true, `${name}: KB §13 Game Over buttons must ignore clicks during 700ms lockout`);
+  await page.waitForTimeout(650);
   await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-07-gameover.png`) });
 
   // Game Over -> Shop -> Close Shop must restore Game Over modal (never freeze!)

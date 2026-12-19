@@ -60,7 +60,7 @@ export const BLOCK_TYPES = {
   glass: {
     id: 'glass',
     label: 'Glass Jar',
-    hp: 20,
+    hp: 32,
     density: 0.0014,
     friction: 0.65,
     restitution: 0.12,
@@ -72,7 +72,7 @@ export const BLOCK_TYPES = {
   crystal: {
     id: 'crystal',
     label: 'Crystal Crate',
-    hp: 42,
+    hp: 85,
     density: 0.0020,
     friction: 0.78,
     restitution: 0.10,
@@ -84,7 +84,7 @@ export const BLOCK_TYPES = {
   stone: {
     id: 'stone',
     label: 'Stone Block',
-    hp: 110,
+    hp: 180,
     density: 0.0038,
     friction: 0.88,
     restitution: 0.06,
@@ -96,7 +96,7 @@ export const BLOCK_TYPES = {
   paint: {
     id: 'paint',
     label: 'Paint Barrel',
-    hp: 24,
+    hp: 45,
     density: 0.0018,
     friction: 0.72,
     restitution: 0.14,
@@ -108,7 +108,7 @@ export const BLOCK_TYPES = {
   tnt: {
     id: 'tnt',
     label: 'TNT Core',
-    hp: 16,
+    hp: 40,
     density: 0.0022,
     friction: 0.80,
     restitution: 0.08,
@@ -120,7 +120,7 @@ export const BLOCK_TYPES = {
   lightning: {
     id: 'lightning',
     label: 'Volt Crate',
-    hp: 26,
+    hp: 55,
     density: 0.0021,
     friction: 0.80,
     restitution: 0.10,
@@ -252,11 +252,11 @@ export const CAMPAIGN_LEVELS = [
     id: 1,
     name: 'Crystal Gate',
     biome: 'foundry',
-    shots: 4,
+    shots: 5,
     freeAmmo: [],
     blocks: [
       ...stackColumn(340, [
-        { type: 'stone', w: 48, h: 86 },
+        { type: 'glass', w: 48, h: 86 },
         { type: 'glass', w: 46, h: 56 },
       ]),
       ...stackColumn(415, [
@@ -265,10 +265,10 @@ export const CAMPAIGN_LEVELS = [
         { type: 'crystal', w: 52, h: 54 },
       ]),
       ...stackColumn(490, [
-        { type: 'stone', w: 48, h: 86 },
+        { type: 'glass', w: 48, h: 86 },
         { type: 'glass', w: 46, h: 56 },
       ]),
-      beam('crystal', 415, ARENA.groundY - 168, 180, 26),
+      beam('glass', 415, ARENA.groundY - 168, 180, 26),
       { type: 'glass', x: 378, y: ARENA.groundY - 194 - 28, w: 46, h: 56 },
       { type: 'glass', x: 452, y: ARENA.groundY - 194 - 28, w: 46, h: 56 },
     ],
@@ -279,7 +279,7 @@ export const CAMPAIGN_LEVELS = [
     id: 2,
     name: 'Prism Arch',
     biome: 'foundry',
-    shots: 4,
+    shots: 5,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(335, [
@@ -307,7 +307,7 @@ export const CAMPAIGN_LEVELS = [
     id: 3,
     name: 'Volt Spire',
     biome: 'foundry',
-    shots: 4,
+    shots: 5,
     freeAmmo: [],
     blocks: [
       ...stackColumn(335, [
@@ -337,7 +337,7 @@ export const CAMPAIGN_LEVELS = [
     id: 4,
     name: 'Color Foundry',
     biome: 'foundry',
-    shots: 4,
+    shots: 5,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(312, [
@@ -368,7 +368,7 @@ export const CAMPAIGN_LEVELS = [
     id: 5,
     name: 'Twin Bridges',
     biome: 'foundry',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['mega'],
     blocks: [
       ...stackColumn(310, [{ type: 'stone', w: 44, h: 94 }]),
@@ -391,7 +391,7 @@ export const CAMPAIGN_LEVELS = [
     id: 6,
     name: 'Domino Citadel',
     biome: 'foundry',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['mega'],
     blocks: [
       ...stackColumn(300, [{ type: 'stone', w: 40, h: 98 }, { type: 'crystal', w: 44, h: 52 }, { type: 'glass', w: 42, h: 52 }]),
@@ -407,7 +407,7 @@ export const CAMPAIGN_LEVELS = [
     id: 7,
     name: 'Glass Pyramid',
     biome: 'sunset',
-    shots: 4,
+    shots: 5,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(302, [{ type: 'glass', w: 46, h: 58 }]),
@@ -423,7 +423,7 @@ export const CAMPAIGN_LEVELS = [
     id: 8,
     name: 'Bunker Core',
     biome: 'sunset',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['mega'],
     blocks: [
       ...stackColumn(335, [{ type: 'stone', w: 46, h: 96 }, { type: 'stone', w: 46, h: 62 }]),
@@ -442,7 +442,7 @@ export const CAMPAIGN_LEVELS = [
     id: 9,
     name: 'Arc Cascade',
     biome: 'sunset',
-    shots: 4,
+    shots: 5,
     freeAmmo: [],
     blocks: [
       ...stackColumn(312, [{ type: 'lightning', w: 48, h: 52 }, { type: 'glass', w: 46, h: 56 }, { type: 'crystal', w: 46, h: 52 }]),
@@ -457,7 +457,7 @@ export const CAMPAIGN_LEVELS = [
     id: 10,
     name: 'Amber Pagoda',
     biome: 'sunset',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(335, [{ type: 'stone', w: 44, h: 82 }]),
@@ -479,7 +479,7 @@ export const CAMPAIGN_LEVELS = [
     id: 11,
     name: 'Splash Depot',
     biome: 'sunset',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(312, [{ type: 'paint', w: 48, h: 60, paintColor: '#FF4D8D' }, { type: 'paint', w: 48, h: 60, paintColor: '#FFB82E' }, { type: 'glass', w: 46, h: 50 }]),
@@ -494,7 +494,7 @@ export const CAMPAIGN_LEVELS = [
     id: 12,
     name: 'Solar Bastion',
     biome: 'sunset',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['mega'],
     blocks: [
       ...stackColumn(300, [{ type: 'stone', w: 42, h: 92 }, { type: 'glass', w: 44, h: 52 }, { type: 'crystal', w: 44, h: 52 }]),
@@ -510,7 +510,7 @@ export const CAMPAIGN_LEVELS = [
     id: 13,
     name: 'Starlight Spires',
     biome: 'twilight',
-    shots: 5,
+    shots: 7,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(335, [{ type: 'stone', w: 44, h: 82 }, { type: 'crystal', w: 46, h: 52 }, { type: 'glass', w: 44, h: 52 }, { type: 'lightning', w: 46, h: 48 }]),
@@ -524,7 +524,7 @@ export const CAMPAIGN_LEVELS = [
     id: 14,
     name: 'Chain Reactor',
     biome: 'twilight',
-    shots: 4,
+    shots: 5,
     freeAmmo: [],
     blocks: [
       ...stackColumn(312, [{ type: 'lightning', w: 48, h: 52 }, { type: 'crystal', w: 48, h: 52 }, { type: 'tnt', w: 48, h: 50 }]),
@@ -539,7 +539,7 @@ export const CAMPAIGN_LEVELS = [
     id: 15,
     name: 'Nebula Vault',
     biome: 'twilight',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['mega'],
     blocks: [
       ...stackColumn(335, [{ type: 'stone', w: 46, h: 102 }]),
@@ -557,7 +557,7 @@ export const CAMPAIGN_LEVELS = [
     id: 16,
     name: 'Crystal Dominoes',
     biome: 'twilight',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['splitter'],
     blocks: [
       ...stackColumn(300, [{ type: 'glass', w: 40, h: 84 }, { type: 'crystal', w: 42, h: 50 }]),
@@ -573,7 +573,7 @@ export const CAMPAIGN_LEVELS = [
     id: 17,
     name: 'Astral Keep',
     biome: 'twilight',
-    shots: 5,
+    shots: 6,
     freeAmmo: ['mega', 'splitter'],
     blocks: [
       ...stackColumn(312, [{ type: 'stone', w: 44, h: 90 }, { type: 'lightning', w: 46, h: 52 }, { type: 'glass', w: 46, h: 52 }]),
@@ -590,7 +590,7 @@ export const CAMPAIGN_LEVELS = [
     id: 18,
     name: 'Nova Citadel',
     biome: 'twilight',
-    shots: 6,
+    shots: 7,
     freeAmmo: ['mega', 'splitter'],
     blocks: [
       ...stackColumn(300, [{ type: 'stone', w: 42, h: 92 }, { type: 'glass', w: 44, h: 52 }, { type: 'crystal', w: 44, h: 52 }]),
@@ -657,7 +657,7 @@ export function generateEndlessWave(wave) {
     id: wave,
     name: `Wave ${wave}`,
     biome,
-    shots: Math.min(6, 4 + Math.floor(wave / 4)),
+    shots: Math.min(7, 5 + Math.floor(wave / 4)),
     freeAmmo: wave % 3 === 0 ? ['splitter'] : wave % 5 === 0 ? ['mega'] : [],
     blocks,
   };
