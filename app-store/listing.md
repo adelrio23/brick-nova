@@ -32,14 +32,14 @@ Line up the glowing laser arc, release, and watch towering crystal fortresses to
 • **Mega-Nova & Quake:** Unleash oversized shockwave cannonballs or trigger a seismic tremor to topple stone fortresses.
 • **Cannon Armory:** Earn Nova Coins from 3-star clears to unlock 5 custom cannons, from Prism Striker to Solar Sovereign.
 
-## StoreKit 2 In-App Purchases (All descriptions <= 55 chars)
+## StoreKit 2 In-App Purchases (All descriptions <= 55 chars, §14 aligned)
 1. `com.riverdevelopment.bricknova.starter_pack` — **Nova Starter Pack** ($2.99, Non-Consumable)
-   - Description (48 chars): `600 Coins, 3 Splitters, 3 Mega-Novas & 3 Quakes.`
+   - Description (50 chars): `Remove Ads, Exclusive Hyperion Cannon & 500 Coins.`
 2. `com.riverdevelopment.bricknova.remove_ads` — **Remove Ads** ($3.99, Non-Consumable)
    - Description (41 chars): `Permanently removes all interstitial ads.`
 3. `com.riverdevelopment.bricknova.coins_small` — **Crystal Pouch** ($0.99, Consumable)
-   - Description (47 chars): `250 Nova Coins for cannons, ammo and continues.`
+   - Description (49 chars): `350 Nova Coins for cannons, boosters & continues.`
 4. `com.riverdevelopment.bricknova.coins_medium` — **Foundry Chest** ($2.99, Consumable)
-   - Description (42 chars): `900 Nova Coins + 2 bonus Mega-Nova shots.`
+   - Description (49 chars): `1,300 Nova Coins for cannons, boosters & revives.`
 5. `com.riverdevelopment.bricknova.coins_large` — **Nova Vault** ($6.99, Consumable)
-   - Description (50 chars): `2,500 Coins, 4 Splitters, 4 Mega-Novas & 4 Quakes.`
+   - Description (48 chars): `3,800 Nova Coins to unlock every cannon & boost.`

@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import Matter from 'matter-js';
 import { BrickNovaEngine, FIXED_DT } from '../src/engine.js';
-import { ARENA, CAMPAIGN_LEVELS } from '../src/levels.js';
+import { ARENA, CAMPAIGN_LEVELS, CANNONS } from '../src/levels.js';
 import { shouldShowInterstitial } from '../src/ads.js';
 import { IAP_PRODUCTS } from '../src/iap.js';
 
@@ -27,8 +27,8 @@ function solveShotToTarget(tx, ty) {
   const dy = ty - ARENA.cannonY;
   // Estimate parabolic arc compensation for Matter.js gravity
   const dist = Math.hypot(dx, dy);
-  const power = Math.min(1.0, Math.max(0.55, dist / 640));
-  const speed = 11.5 + (24.5 - 11.5) * power;
+  const power = Math.min(1.0, Math.max(0.50, dist / 430));
+  const speed = 9.5 + (20.5 - 9.5) * power;
   const tFlight = dist / Math.max(8, speed * 0.92);
   const gPerStep = 1.05 * 0.001 * (FIXED_DT * FIXED_DT);
   const aimY = ty - 0.5 * gPerStep * tFlight * tFlight;
@@ -64,7 +64,7 @@ console.log('=== 2. Signature Twists (Splitter Prism, Chain Lightning, Mega-Nova
   eng.loadStage(1, 'campaign'); // Stage 2 starts with splitter ammo
   assert.equal(eng.activeAmmo, 'splitter', 'Stage 2 should load Splitter Prism ammo');
   eng.fire(-0.45, 0.78, 'splitter');
-  stepFrames(eng, 15);
+  stepFrames(eng, 6);
   assert.equal(eng.projectiles.length, 1);
   const didSplit = eng.triggerMidAirAction();
   assert.equal(didSplit, true, 'Mid-air splitter action should return true');
@@ -166,7 +166,14 @@ console.log('=== 5. Ad Pacing & StoreKit 2 IAP Catalog Checks ===');
     assert.ok(p.id.startsWith('com.riverdevelopment.bricknova.'), `Bad product ID: ${p.id}`);
     assert.ok(p.description.length <= 55, `IAP description exceeds 55-char ASC limit (${p.description.length}): ${p.description}`);
   }
-  console.log('  PASS: Ad pacing & all 5 StoreKit 2 IAP descriptions <= 55 chars.');
+  // §14 Economy QA Gate checks
+  const starterPack = IAP_PRODUCTS.find((p) => p.id.endsWith('.starter_pack'));
+  assert.equal(starterPack.grant.adsRemoved, true, 'Starter Pack must grant Remove Ads');
+  assert.equal(starterPack.grant.coins, 500, 'Starter Pack must grant 500 coins');
+  assert.equal(starterPack.grant.exclusiveCannon, 'hyperion_core', 'Starter Pack must grant exclusive cannon');
+  const paidCannons = CANNONS.filter((c) => c.cost > 0).map((c) => c.cost);
+  assert.deepEqual(paidCannons, [300, 600, 1200, 2500], 'Armory cosmetic tiers must be 300/600/1200/2500');
+  console.log('  PASS: Ad pacing, §14 economy tiers (300/600/1200/2500), Starter Pack & all 5 IAP descriptions <= 55 chars.');
 }
 
 console.log('\nALL PHYSICS & MONETIZATION SIMULATION CHECKS PASSED!');

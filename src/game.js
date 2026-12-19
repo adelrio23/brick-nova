@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Brick Nova: Cannon Smash — Main Game Controller, UI & State Machine
+// Brick Nova: Cannon Smash — Build 2 Game Controller, UI & §14 Economy
 // Single authoritative returnToTitle() & guarded modal closing (no state traps).
 // ---------------------------------------------------------------------------
 
@@ -10,16 +10,28 @@ import { sound } from './audio.js';
 import { ads } from './ads.js';
 import { iap, IAP_PRODUCTS } from './iap.js';
 
-const STORAGE_KEY = 'brick_nova_save_v1';
+const STORAGE_KEY = 'brick_nova_save_v2';
+const TIP_SEEN_KEY = 'bricknova_tip_seen';
+
+// §14 Tightened Economy Constants (Zero Coin-Inflation Rule)
+export const ECONOMY = {
+  startingCoins: 30,
+  startingPowerups: { splitter: 1, mega: 0, quake: 0 },
+  reviveCost: 120,
+  boosterCosts: { splitter: 60, quake: 75, mega: 90 },
+  shopAdCoins: 60,
+  stageClearCoins: (stars, mode) =>
+    mode === 'endless' ? 12 + Math.min(4, stars) : 10 + 3 * Math.max(1, Math.min(3, stars)),
+};
 
 const DEFAULT_SAVE = {
-  coins: 150,
-  highestStage: 0, // 0-based unlocked index
+  coins: ECONOMY.startingCoins,
+  highestStage: 0,
   starsByStage: {},
   endlessBest: 0,
   equippedCannon: 'nova_mk1',
   ownedCannons: ['nova_mk1'],
-  powerups: { splitter: 2, mega: 1, quake: 1 },
+  powerups: { ...ECONOMY.startingPowerups },
   adsRemoved: false,
   starterPackOwned: false,
   tutorialSeen: false,
@@ -34,7 +46,7 @@ function loadSave() {
     return {
       ...structuredClone(DEFAULT_SAVE),
       ...parsed,
-      powerups: { ...DEFAULT_SAVE.powerups, ...(parsed.powerups || {}) },
+      powerups: { ...ECONOMY.startingPowerups, ...(parsed.powerups || {}) },
       starsByStage: { ...(parsed.starsByStage || {}) },
       ownedCannons: Array.isArray(parsed.ownedCannons) ? parsed.ownedCannons : ['nova_mk1'],
     };
@@ -50,6 +62,23 @@ function persistSave() {
   } catch {}
 }
 
+function isTipSeen() {
+  try {
+    return save.tutorialSeen || localStorage.getItem(TIP_SEEN_KEY) === '1';
+  } catch {
+    return save.tutorialSeen;
+  }
+}
+
+function markTipSeen() {
+  save.tutorialSeen = true;
+  try {
+    localStorage.setItem(TIP_SEEN_KEY, '1');
+  } catch {}
+  persistSave();
+  coachBanner.classList.add('hidden');
+}
+
 // DOM Elements
 const $ = (id) => document.getElementById(id);
 const canvas = $('gameCanvas');
@@ -58,8 +87,7 @@ const powerTray = $('powerTray');
 const titleScreen = $('titleScreen');
 const coachBanner = $('coachBanner');
 const coachText = $('coachText');
-const flightActions = $('flightActions');
-const splitNowBtn = $('splitNowBtn');
+const splitHintPill = $('splitHintPill');
 const fastForwardBtn = $('fastForwardBtn');
 
 const pauseModal = $('pauseModal');
@@ -68,7 +96,8 @@ const gameOverModal = $('gameOverModal');
 const helpModal = $('helpModal');
 const armoryModal = $('armoryModal');
 const shopModal = $('shopModal');
-const ALL_MODALS = [pauseModal, clearModal, gameOverModal, helpModal, armoryModal, shopModal];
+const boosterAdModal = $('boosterAdModal');
+const ALL_MODALS = [pauseModal, clearModal, gameOverModal, helpModal, armoryModal, shopModal, boosterAdModal];
 
 // Renderer & Engine
 const renderer = new BrickNovaRenderer(canvas);
@@ -83,9 +112,10 @@ const engine = new BrickNovaEngine(window.Matter, {
 
 let selectedMode = 'campaign';
 let activePointerId = null;
-let returnModalAfterOverlay = null; // Restores pause/clear/gameover when closing Shop/Armory/Help
+let returnModalAfterOverlay = null;
 let lastClearCoinsEarned = 0;
 let doubledClearCoins = false;
+let pendingBoosterType = null;
 
 // Apply saved settings & cannon power
 sound.setMuted(save.muted);
@@ -109,6 +139,13 @@ function applyIapEntitlement(productId) {
     ads.setAdsRemoved(true);
   }
   if (g.starterPack) save.starterPackOwned = true;
+  if (g.exclusiveCannon) {
+    if (!save.ownedCannons.includes(g.exclusiveCannon)) {
+      save.ownedCannons.push(g.exclusiveCannon);
+    }
+    save.equippedCannon = g.exclusiveCannon;
+    applyEquippedCannonPower();
+  }
   if (g.coins) save.coins += g.coins;
   if (g.splitter) save.powerups.splitter += g.splitter;
   if (g.mega) save.powerups.mega += g.mega;
@@ -129,7 +166,6 @@ function openOverlayModal(modalEl, returnTo = null) {
   modalEl.classList.remove('hidden');
 }
 
-// Guarded modal close: NEVER leave a terminal state ('gameover'/'stageclear'/'paused') with no visible UI!
 function closeOverlayModal() {
   hideAllModals();
   if (returnModalAfterOverlay) {
@@ -147,7 +183,6 @@ function closeOverlayModal() {
   }
 }
 
-// Single authoritative reset path to Title
 function returnToTitle() {
   engine.cancelAim();
   activePointerId = null;
@@ -156,7 +191,7 @@ function returnToTitle() {
   hud.classList.add('hidden');
   powerTray.classList.add('hidden');
   coachBanner.classList.add('hidden');
-  flightActions.classList.add('hidden');
+  splitHintPill.classList.add('hidden');
   engine.returnToTitle();
   engine.loadStage(
     selectedMode === 'campaign' ? Math.min(save.highestStage, CAMPAIGN_LEVELS.length - 1) : 0,
@@ -182,37 +217,25 @@ function startStage(stageIndex, mode = selectedMode, resetScore = false) {
   updateCoachBanner();
 }
 
-function onEngineStateChange(state) {
+function onEngineStateChange() {
   syncHud();
   syncPowerTray();
-  updateFlightActions();
+  updateFlightIndicators();
   updateCoachBanner();
 }
 
-function updateFlightActions() {
-  if (engine.state === 'firing') {
-    flightActions.classList.remove('hidden');
-    const canSplit = engine.projectiles.some(
-      (p) => p.projData && p.projData.ammo === 'splitter' && !p.projData.hasSplit
-    );
-    splitNowBtn.classList.toggle('hidden', !canSplit);
-    fastForwardBtn.classList.toggle('active', engine.fastForward);
-  } else {
-    flightActions.classList.add('hidden');
-  }
+function updateFlightIndicators() {
+  const canSplit =
+    engine.state === 'firing' &&
+    engine.projectiles.some((p) => p.projData && p.projData.ammo === 'splitter' && !p.projData.hasSplit);
+  splitHintPill.classList.toggle('hidden', !canSplit);
+  fastForwardBtn.classList.toggle('active', engine.fastForward);
 }
 
+// KB §9: Once-ever floating first-launch tip only; never recurs on Stages 2-18 or reload
 function updateCoachBanner() {
-  if (engine.state !== 'aiming') {
-    coachBanner.classList.add('hidden');
-    return;
-  }
-  const tip = engine.levelData?.tip;
-  if (engine.mode === 'campaign' && engine.stageIndex === 0 && !save.tutorialSeen) {
-    coachText.textContent = 'Drag anywhere to aim, release to smash the TNT Core!';
-    coachBanner.classList.remove('hidden');
-  } else if (tip && engine.shotsLeft === engine.shotsTotal && engine.stageIndex <= 2) {
-    coachText.textContent = tip;
+  if (engine.state === 'aiming' && !isTipSeen()) {
+    coachText.textContent = 'Drag anywhere to aim & fire!';
     coachBanner.classList.remove('hidden');
   } else {
     coachBanner.classList.add('hidden');
@@ -237,9 +260,12 @@ function syncHud() {
 }
 
 function syncPowerTray() {
-  $('pwSplitterCount').textContent = save.powerups.splitter > 0 ? String(save.powerups.splitter) : '40c';
-  $('pwMegaCount').textContent = save.powerups.mega > 0 ? String(save.powerups.mega) : '60c';
-  $('pwQuakeCount').textContent = save.powerups.quake > 0 ? String(save.powerups.quake) : '50c';
+  $('pwSplitterCount').textContent =
+    save.powerups.splitter > 0 ? String(save.powerups.splitter) : `${ECONOMY.boosterCosts.splitter}c`;
+  $('pwMegaCount').textContent =
+    save.powerups.mega > 0 ? String(save.powerups.mega) : `${ECONOMY.boosterCosts.mega}c`;
+  $('pwQuakeCount').textContent =
+    save.powerups.quake > 0 ? String(save.powerups.quake) : `${ECONOMY.boosterCosts.quake}c`;
 
   $('pwSplitter').classList.toggle('selected', engine.activeAmmo === 'splitter');
   $('pwMega').classList.toggle('selected', engine.activeAmmo === 'mega');
@@ -271,7 +297,7 @@ function showStageClear(info) {
   sound.haptic('success');
 
   const stageNum = info.stageIndex + 1;
-  const coinsEarned = 35 + info.stars * 15;
+  const coinsEarned = ECONOMY.stageClearCoins(info.stars, info.mode);
   lastClearCoinsEarned = coinsEarned;
   doubledClearCoins = false;
   save.coins += coinsEarned;
@@ -314,10 +340,13 @@ function showGameOver(info) {
     persistSave();
   }
   const rem = info.remainingTargets;
+  const canAfford = save.coins >= ECONOMY.reviveCost;
   $('goTitle').textContent = rem <= 2 ? 'SO CLOSE!' : 'TOWER STANDS';
   $('goSummary').textContent = `${info.demolitionPct}% Smashed · ${rem} Target${rem === 1 ? '' : 's'} Left`;
-  $('reviveCoinsBtn').textContent =
-    save.coins >= 80 ? '+2 EXTRA SHOTS (80 COINS)' : '+2 EXTRA SHOTS (NEED 80 COINS)';
+  $('reviveCoinsBtn').textContent = canAfford
+    ? `+2 EXTRA SHOTS (${ECONOMY.reviveCost} COINS)`
+    : `+2 EXTRA SHOTS (NEED ${ECONOMY.reviveCost} COINS)`;
+  $('reviveCoinsBtn').className = canAfford ? 'cta-primary' : 'cta-secondary';
   hideAllModals();
   gameOverModal.classList.remove('hidden');
   ads.onRoundComplete();
@@ -328,7 +357,13 @@ function renderArmory() {
   list.innerHTML = CANNONS.map((c) => {
     const owned = save.ownedCannons.includes(c.id);
     const equipped = save.equippedCannon === c.id;
-    const btnText = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : `${c.cost} COINS`;
+    const btnText = equipped
+      ? 'EQUIPPED'
+      : owned
+        ? 'EQUIP'
+        : c.exclusiveStarterPack
+          ? 'STARTER PACK'
+          : `${c.cost} COINS`;
     return `
       <div class="item-card">
         <span class="item-ribbon">${c.rarity.toUpperCase()}</span>
@@ -352,6 +387,9 @@ function renderArmory() {
         persistSave();
         applyEquippedCannonPower();
         renderArmory();
+      } else if (c.exclusiveStarterPack) {
+        openOverlayModal(shopModal, armoryModal);
+        renderShop();
       } else if (save.coins >= c.cost) {
         save.coins -= c.cost;
         save.ownedCannons.push(id);
@@ -370,9 +408,20 @@ function renderArmory() {
 
 function renderShop() {
   const list = $('shopList');
-  list.innerHTML = IAP_PRODUCTS.map((p) => {
+  const freeAdCard = `
+    <div class="item-card shop-ad-card">
+      <span class="item-ribbon">FREE REWARD</span>
+      <div class="item-info">
+        <h3>Watch Ad for +${ECONOMY.shopAdCoins} Coins</h3>
+        <p>Short rewarded video — instant Nova Coins.</p>
+      </div>
+      <button id="shopFreeCoinsBtn" class="item-buy-btn shop-ad-btn">+${ECONOMY.shopAdCoins} FREE</button>
+    </div>
+  `;
+  const iapCards = IAP_PRODUCTS.map((p) => {
     const ownedNonCons =
-      (p.grant.adsRemoved && save.adsRemoved) || (p.grant.starterPack && save.starterPackOwned);
+      (p.grant.adsRemoved && !p.grant.starterPack && save.adsRemoved) ||
+      (p.grant.starterPack && save.starterPackOwned);
     const price = ownedNonCons ? 'OWNED' : iap.getDisplayPrice(p.id);
     return `
       <div class="item-card">
@@ -385,6 +434,22 @@ function renderShop() {
       </div>
     `;
   }).join('');
+
+  list.innerHTML = freeAdCard + iapCards;
+
+  const freeBtn = $('shopFreeCoinsBtn');
+  if (freeBtn) {
+    freeBtn.addEventListener('click', async () => {
+      sound.play('click');
+      const ok = await ads.showRewarded('shop_free_coins');
+      if (ok) {
+        save.coins += ECONOMY.shopAdCoins;
+        persistSave();
+        syncAllUI();
+        showShopToast(`Earned +${ECONOMY.shopAdCoins} Nova Coins!`);
+      }
+    });
+  }
 
   list.querySelectorAll('[data-iap]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -405,11 +470,14 @@ function showShopToast(msg) {
   el._t = setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
-// ---------- POINTER INPUT (1:1 Drag-to-Aim + Mid-Air Split Tap) ----------
+// ---------- POINTER INPUT (1:1 Drag-to-Aim + Tap-Anywhere Mid-Air Split) ----------
 canvas.addEventListener('pointerdown', (e) => {
+  if (!isTipSeen()) {
+    markTipSeen();
+  }
   if (engine.state === 'firing') {
     if (engine.triggerMidAirAction()) {
-      updateFlightActions();
+      updateFlightIndicators();
     }
     return;
   }
@@ -430,12 +498,7 @@ function releasePointer(e) {
   if (activePointerId !== e.pointerId) return;
   activePointerId = null;
   if (engine.state === 'aiming' && engine.isAiming) {
-    const fired = engine.fireCurrentAim();
-    if (fired && !save.tutorialSeen) {
-      save.tutorialSeen = true;
-      persistSave();
-      updateCoachBanner();
-    }
+    engine.fireCurrentAim();
   }
 }
 canvas.addEventListener('pointerup', releasePointer);
@@ -520,60 +583,82 @@ $('muteBtn').addEventListener('click', () => {
   $('muteBtn').style.opacity = save.muted ? '0.55' : '1';
 });
 
-// Flight actions
-splitNowBtn.addEventListener('click', () => {
-  engine.triggerMidAirAction();
-  updateFlightActions();
-});
+// Compact top-HUD 2x speed toggle
 fastForwardBtn.addEventListener('click', () => {
+  sound.play('click');
   engine.fastForward = !engine.fastForward;
   fastForwardBtn.classList.toggle('active', engine.fastForward);
 });
 
-// Power-up tray
-function usePowerUp(type, coinCost) {
-  sound.play('click');
+// Power-up tray with §14 coin costs + Rewarded Ad free booster fallback when short
+const BOOSTER_LABELS = { splitter: 'Prism 3x', mega: 'Mega-Nova', quake: 'Seismic Quake' };
+
+function activateBooster(type) {
   if (type === 'quake') {
-    if (save.powerups.quake > 0) {
-      save.powerups.quake--;
-    } else if (save.coins >= coinCost) {
-      save.coins -= coinCost;
-    } else {
-      engine.pause();
-      renderShop();
-      openOverlayModal(shopModal, null);
-      return;
-    }
-    persistSave();
     engine.triggerQuake();
-    syncAllUI();
-    return;
-  }
-
-  if (engine.state !== 'aiming') return;
-  if (engine.activeAmmo === type) return; // already loaded
-
-  if (save.powerups[type] > 0) {
-    save.powerups[type]--;
-  } else if (save.coins >= coinCost) {
-    save.coins -= coinCost;
   } else {
-    engine.pause();
-    renderShop();
-    openOverlayModal(shopModal, null);
-    return;
+    engine.selectAmmo(type);
   }
-  persistSave();
-  engine.selectAmmo(type);
   syncAllUI();
 }
 
-$('pwSplitter').addEventListener('click', () => usePowerUp('splitter', 40));
-$('pwMega').addEventListener('click', () => usePowerUp('mega', 60));
-$('pwQuake').addEventListener('click', () => usePowerUp('quake', 50));
+function usePowerUp(type) {
+  sound.play('click');
+  const coinCost = ECONOMY.boosterCosts[type];
+  if (type !== 'quake' && engine.state !== 'aiming') return;
+  if (type !== 'quake' && engine.activeAmmo === type) return;
+
+  if (save.powerups[type] > 0) {
+    save.powerups[type]--;
+    persistSave();
+    activateBooster(type);
+    return;
+  }
+
+  if (save.coins >= coinCost) {
+    save.coins -= coinCost;
+    persistSave();
+    activateBooster(type);
+    return;
+  }
+
+  // Short on coins -> offer Watch 1 Rewarded Ad for 1 Free Booster!
+  pendingBoosterType = type;
+  if (engine.state === 'aiming' || engine.state === 'firing') engine.pause();
+  $('boosterAdTitle').textContent = `FREE ${BOOSTER_LABELS[type].toUpperCase()}`;
+  $('boosterAdDesc').textContent = `Need ${coinCost} coins — or watch 1 short ad to get 1 free ${BOOSTER_LABELS[type]} right now!`;
+  openOverlayModal(boosterAdModal, null);
+}
+
+$('pwSplitter').addEventListener('click', () => usePowerUp('splitter'));
+$('pwMega').addEventListener('click', () => usePowerUp('mega'));
+$('pwQuake').addEventListener('click', () => usePowerUp('quake'));
 $('restartQuickBtn').addEventListener('click', () => {
   sound.play('click');
   startStage(engine.stageIndex, engine.mode, false);
+});
+
+$('boosterAdWatchBtn').addEventListener('click', async () => {
+  const type = pendingBoosterType;
+  if (!type) return;
+  sound.play('click');
+  const ok = await ads.showRewarded(`free_booster_${type}`);
+  hideAllModals();
+  if (engine.state === 'paused') engine.resume();
+  if (ok) {
+    activateBooster(type);
+  }
+  pendingBoosterType = null;
+});
+$('boosterAdShopBtn').addEventListener('click', () => {
+  sound.play('click');
+  renderShop();
+  openOverlayModal(shopModal, null);
+});
+$('boosterAdCloseBtn').addEventListener('click', () => {
+  sound.play('click');
+  pendingBoosterType = null;
+  closeOverlayModal();
 });
 
 // Pause modal buttons
@@ -633,7 +718,7 @@ $('clearMenuBtn').addEventListener('click', () => {
   returnToTitle();
 });
 
-// Game Over / Near-Miss Continue buttons
+// Game Over / Near-Miss Continue buttons (§14: 120c or Watch Ad)
 $('reviveAdBtn').addEventListener('click', async () => {
   sound.play('click');
   const ok = await ads.showRewarded('revive');
@@ -645,8 +730,8 @@ $('reviveAdBtn').addEventListener('click', async () => {
 });
 $('reviveCoinsBtn').addEventListener('click', () => {
   sound.play('click');
-  if (save.coins >= 80) {
-    save.coins -= 80;
+  if (save.coins >= ECONOMY.reviveCost) {
+    save.coins -= ECONOMY.reviveCost;
     persistSave();
     hideAllModals();
     engine.addExtraShots(2);
@@ -689,11 +774,12 @@ $('restoreBtn').addEventListener('click', async () => {
   renderShop();
 });
 
-// Expose clean QA hook on window for Playwright automated verification
+// Expose QA hook on window for Playwright automated verification
 window.__brickNova = {
   engine,
   renderer,
   save,
+  ECONOMY,
   startStage,
   returnToTitle,
   getArenaPointScreen: (ax, ay) => renderer.arenaToScreen(ax, ay),
@@ -706,7 +792,6 @@ function handleResize() {
 window.addEventListener('resize', handleResize);
 handleResize();
 
-// Initial boot: show Title with live Stage 1 tower visible behind it
 engine.loadStage(Math.min(save.highestStage, CAMPAIGN_LEVELS.length - 1), 'campaign', { stayOnTitle: true });
 syncTitleUI();
 
@@ -720,11 +805,7 @@ function loop(ts) {
     engine.step(FIXED_DT);
     acc -= FIXED_DT;
   }
-  const showGuide =
-    engine.state === 'aiming' &&
-    engine.mode === 'campaign' &&
-    engine.stageIndex === 0 &&
-    !save.tutorialSeen;
+  const showGuide = engine.state === 'aiming' && !isTipSeen();
   renderer.render(engine, save.equippedCannon, showGuide);
   requestAnimationFrame(loop);
 }

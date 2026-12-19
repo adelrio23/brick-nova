@@ -190,13 +190,17 @@ async function runDeviceQA(browser, url, device) {
   assert.equal(coachVisible, true, `${name}: Stage 1 cold-start coach banner must be visible`);
 
   // Real 1:1 drag-to-aim toward the Stage 1 TNT Core (640, 445)
-  const cannonScreen = await page.evaluate(() => window.__brickNova.getArenaPointScreen(136, 416));
-  const aimScreen = await page.evaluate(() => window.__brickNova.getArenaPointScreen(560, 295));
+  const cannonScreen = await page.evaluate(() => window.__brickNova.getArenaPointScreen(82, 428));
+  const aimScreen = await page.evaluate(() => window.__brickNova.getArenaPointScreen(370, 315));
   await page.mouse.move(cannonScreen.x + 20, cannonScreen.y - 20);
   await page.mouse.down();
   await page.mouse.move(aimScreen.x, aimScreen.y, { steps: 10 });
   await page.waitForTimeout(150);
 
+  const noFlightOverlay = await page.evaluate(() => document.getElementById('flightActions') === null);
+  assert.equal(noFlightOverlay, true, `${name}: giant blocking #flightActions must be deleted`);
+  const tipDismissedOnTouch = await page.evaluate(() => localStorage.getItem('bricknova_tip_seen') === '1' && document.getElementById('coachBanner').classList.contains('hidden'));
+  assert.equal(tipDismissedOnTouch, true, `${name}: once-ever tip must dismiss on first touch & persist bricknova_tip_seen=1`);
   const isAiming = await page.evaluate(() => window.__brickNova.engine.isAiming);
   assert.equal(isAiming, true, `${name}: drag-to-aim must activate trajectory preview`);
   await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-02-stage1-aim.png`) });
@@ -244,6 +248,28 @@ async function runDeviceQA(browser, url, device) {
   }));
   assert.equal(stage2Check.stageIndex, 1, `${name}: Next Stage must load Stage 2`);
   assert.equal(stage2Check.ammo, 'splitter', `${name}: Stage 2 should load Splitter Prism ammo`);
+  const noStage2Tip = await page.evaluate(() => document.getElementById('coachBanner').classList.contains('hidden'));
+  assert.equal(noStage2Tip, true, `${name}: once-ever tip must NOT reappear on Stage 2`);
+
+  // Fire Stage 2 Prism shot and tap anywhere on canvas mid-flight to trigger Prism Split x3!
+  await page.mouse.move(cannonScreen.x + 25, cannonScreen.y - 25);
+  await page.mouse.down();
+  await page.mouse.move(aimScreen.x - 10, aimScreen.y - 35, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(95);
+  // Tap middle of canvas to trigger Prism Split x3
+  await page.mouse.click(width * 0.5, height * 0.45);
+  await page.waitForTimeout(80);
+  const splitCheck = await page.evaluate(() => ({
+    projs: window.__brickNova.engine.projectiles.length,
+    ffBtnVisible: !document.getElementById('fastForwardBtn').classList.contains('hidden'),
+  }));
+  assert.ok(splitCheck.projs >= 2, `${name}: tapping canvas mid-flight must trigger Prism Split x3`);
+  assert.equal(splitCheck.ffBtnVisible, true, `${name}: compact top-HUD 2x button must be visible`);
+  await page.screenshot({ path: path.join(SHOT_DIR, `${prefix}-03-action-smash.png`) });
+  // Reload Stage 2 cleanly before Menu->Resume check
+  await page.evaluate(() => window.__brickNova.startStage(1, 'campaign', false));
+  await page.waitForTimeout(150);
 
   // 4. MENU PAUSE & RESUME REGRESSION CHECK
   const beforeMenu = await page.evaluate(() => ({
@@ -343,7 +369,7 @@ async function runDeviceQA(browser, url, device) {
 
   // Persistence check across reload
   await page.reload({ waitUntil: 'networkidle' });
-  const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('brick_nova_save_v1') || '{}'));
+  const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('brick_nova_save_v2') || '{}'));
   assert.ok(persisted.highestStage >= 1, `${name}: Stage 2 unlock must persist across reload`);
   assert.equal(persisted.tutorialSeen, true, `${name}: tutorialSeen must persist across reload`);
 

@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Brick Nova: Cannon Smash — StoreKit 2 IAP Wrapper
+// Brick Nova: Cannon Smash — StoreKit 2 IAP Wrapper (§14 Economy Aligned)
 //  * Native iOS: StoreKitPlugin.swift via window.Capacitor.Plugins.StoreKit
 //  * Web / Playwright QA: preview fallback with exact catalog & USD prices
 //  * All IAP descriptions strictly <= 55 characters for App Store Connect.
@@ -11,10 +11,10 @@ export const IAP_PRODUCTS = [
     type: 'non_consumable',
     name: 'Nova Starter Pack',
     badge: 'BEST VALUE',
-    description: '600 Coins, 3 Splitters, 3 Mega-Novas & 3 Quakes.',
+    description: 'Remove Ads, Exclusive Hyperion Cannon & 500 Coins.',
     fallbackPrice: '$2.99',
     art: 'starter',
-    grant: { coins: 600, splitter: 3, mega: 3, quake: 3, starterPack: true },
+    grant: { adsRemoved: true, exclusiveCannon: 'hyperion_core', coins: 500, starterPack: true },
   },
   {
     id: 'com.riverdevelopment.bricknova.remove_ads',
@@ -31,30 +31,30 @@ export const IAP_PRODUCTS = [
     type: 'consumable',
     name: 'Crystal Pouch',
     badge: '',
-    description: '250 Nova Coins for cannons, ammo and continues.',
+    description: '350 Nova Coins for cannons, boosters & continues.',
     fallbackPrice: '$0.99',
     art: 'pouch',
-    grant: { coins: 250 },
+    grant: { coins: 350 },
   },
   {
     id: 'com.riverdevelopment.bricknova.coins_medium',
     type: 'consumable',
     name: 'Foundry Chest',
     badge: 'POPULAR',
-    description: '900 Nova Coins + 2 bonus Mega-Nova shots.',
+    description: '1,300 Nova Coins for cannons, boosters & revives.',
     fallbackPrice: '$2.99',
     art: 'chest',
-    grant: { coins: 900, mega: 2 },
+    grant: { coins: 1300 },
   },
   {
     id: 'com.riverdevelopment.bricknova.coins_large',
     type: 'consumable',
     name: 'Nova Vault',
     badge: 'VAULT',
-    description: '2,500 Coins, 4 Splitters, 4 Mega-Novas & 4 Quakes.',
+    description: '3,800 Nova Coins to unlock every cannon & boost.',
     fallbackPrice: '$6.99',
     art: 'vault',
-    grant: { coins: 2500, splitter: 4, mega: 4, quake: 4 },
+    grant: { coins: 3800 },
   },
 ];
 
@@ -114,7 +114,6 @@ class IAPManager {
 
     const plugin = getNativePlugin();
     if (!plugin) {
-      // Web / Playwright QA preview
       this.entitlementListeners.forEach((fn) => fn(productId));
       return { ok: true, preview: true, product };
     }

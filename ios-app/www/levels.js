@@ -1,17 +1,17 @@
 // ---------------------------------------------------------------------------
-// Brick Nova: Cannon Smash — Levels, Block Materials & Unlockable Cannons
-// Canonical physics arena: 960 x 540, ground top at Y = 470, cannon at (136, 416)
-// Every tower block is stacked mathematically bottom-up for 100% rest stability.
+// Brick Nova: Cannon Smash — Build 2 Levels, Materials & Unlockable Cannons
+// Tighter canonical arena (600 x 560, groundY = 486, cannon at 82, 428) so
+// cannon, cannonballs & towers render +60% larger and bolder on portrait iPhone!
 // ---------------------------------------------------------------------------
 
 export const ARENA = {
-  width: 960,
-  height: 540,
-  groundY: 470,
-  cannonX: 136,
-  cannonY: 416,
-  leftWallX: -60,
-  rightWallX: 1020,
+  width: 600,
+  height: 560,
+  groundY: 486,
+  cannonX: 82,
+  cannonY: 428,
+  leftWallX: -50,
+  rightWallX: 650,
 };
 
 export const BIOMES = {
@@ -21,7 +21,7 @@ export const BIOMES = {
     skyTop: '#1A3B6E',
     skyMid: '#3B7DD8',
     skyBot: '#9ED7F8',
-    horizonGlow: 'rgba(255, 232, 168, 0.45)',
+    horizonGlow: 'rgba(255, 232, 168, 0.48)',
     islandFar: '#28548F',
     islandNear: '#1F4273',
     deckTop: '#4A5D78',
@@ -34,7 +34,7 @@ export const BIOMES = {
     skyTop: '#2B1B54',
     skyMid: '#8F396F',
     skyBot: '#F89B63',
-    horizonGlow: 'rgba(255, 198, 120, 0.50)',
+    horizonGlow: 'rgba(255, 198, 120, 0.52)',
     islandFar: '#4E235C',
     islandNear: '#351745',
     deckTop: '#5E4B68',
@@ -47,7 +47,7 @@ export const BIOMES = {
     skyTop: '#0E1635',
     skyMid: '#1F3670',
     skyBot: '#4D7BC4',
-    horizonGlow: 'rgba(116, 235, 255, 0.35)',
+    horizonGlow: 'rgba(116, 235, 255, 0.38)',
     islandFar: '#1B2D5E',
     islandNear: '#121E42',
     deckTop: '#3E5172',
@@ -60,7 +60,7 @@ export const BLOCK_TYPES = {
   glass: {
     id: 'glass',
     label: 'Glass Jar',
-    hp: 22,
+    hp: 20,
     density: 0.0014,
     friction: 0.65,
     restitution: 0.12,
@@ -72,7 +72,7 @@ export const BLOCK_TYPES = {
   crystal: {
     id: 'crystal',
     label: 'Crystal Crate',
-    hp: 46,
+    hp: 42,
     density: 0.0020,
     friction: 0.78,
     restitution: 0.10,
@@ -84,7 +84,7 @@ export const BLOCK_TYPES = {
   stone: {
     id: 'stone',
     label: 'Stone Block',
-    hp: 115,
+    hp: 110,
     density: 0.0038,
     friction: 0.88,
     restitution: 0.06,
@@ -96,7 +96,7 @@ export const BLOCK_TYPES = {
   paint: {
     id: 'paint',
     label: 'Paint Barrel',
-    hp: 26,
+    hp: 24,
     density: 0.0018,
     friction: 0.72,
     restitution: 0.14,
@@ -108,7 +108,7 @@ export const BLOCK_TYPES = {
   tnt: {
     id: 'tnt',
     label: 'TNT Core',
-    hp: 18,
+    hp: 16,
     density: 0.0022,
     friction: 0.80,
     restitution: 0.08,
@@ -120,7 +120,7 @@ export const BLOCK_TYPES = {
   lightning: {
     id: 'lightning',
     label: 'Volt Crate',
-    hp: 28,
+    hp: 26,
     density: 0.0021,
     friction: 0.80,
     restitution: 0.10,
@@ -133,6 +133,7 @@ export const BLOCK_TYPES = {
 
 export const PAINT_COLORS = ['#FF4D8D', '#32E875', '#FFB82E', '#4CC9F0', '#B55CFF'];
 
+// §14 Tiered Armory sinks: 0 (starter), 300, 600, 1200, 2500 + Starter Pack exclusive
 export const CANNONS = [
   {
     id: 'nova_mk1',
@@ -152,7 +153,7 @@ export const CANNONS = [
     id: 'prism_striker',
     name: 'Prism Striker',
     rarity: 'Rare',
-    cost: 250,
+    cost: 300,
     barrelColor: '#432B78',
     barrelHighlight: '#7E57D4',
     trimColor: '#E59BFF',
@@ -166,7 +167,7 @@ export const CANNONS = [
     id: 'magma_mortar',
     name: 'Magma Mortar',
     rarity: 'Rare',
-    cost: 550,
+    cost: 600,
     barrelColor: '#4A2424',
     barrelHighlight: '#8A3E2F',
     trimColor: '#FF9E3B',
@@ -180,7 +181,7 @@ export const CANNONS = [
     id: 'volt_railgun',
     name: 'Volt Railgun',
     rarity: 'Epic',
-    cost: 1000,
+    cost: 1200,
     barrelColor: '#1B3654',
     barrelHighlight: '#366EA3',
     trimColor: '#57F2FF',
@@ -194,7 +195,7 @@ export const CANNONS = [
     id: 'solar_sovereign',
     name: 'Solar Sovereign',
     rarity: 'Legendary',
-    cost: 1800,
+    cost: 2500,
     barrelColor: '#5C3D12',
     barrelHighlight: '#C9952C',
     trimColor: '#FFE57F',
@@ -204,10 +205,23 @@ export const CANNONS = [
     bonusPower: 1.12,
     desc: 'Royal golden cannon with radiant nova bursts.',
   },
+  {
+    id: 'hyperion_core',
+    name: 'Hyperion Core',
+    rarity: 'Exclusive',
+    cost: 0,
+    exclusiveStarterPack: true,
+    barrelColor: '#133B4D',
+    barrelHighlight: '#22D3EE',
+    trimColor: '#FDE047',
+    coreGlow: '#F472B6',
+    orbColor: '#F472B6',
+    orbCore: '#FFFFFF',
+    bonusPower: 1.10,
+    desc: 'Starter Pack exclusive neon-gold plasma cannon.',
+  },
 ];
 
-// Helper: build bottom-up stacked blocks cleanly with exact Y coordinates.
-// Every block is { type, x, y, w, h, paintColor? } where y is center Y.
 function stackColumn(x, specs, baseY = ARENA.groundY) {
   let y = baseY;
   const out = [];
@@ -231,212 +245,176 @@ function beam(type, x, topOfSupportsY, w, h = 24) {
   return { type, x, y: topOfSupportsY - h / 2, w, h };
 }
 
+// All 18 handcrafted towers positioned cleanly in x = 295..535 with taller bold silhouettes
 export const CAMPAIGN_LEVELS = [
-  // STAGE 1: Instant <10s dopamine! One clean shot into the glowing TNT Core collapses everything.
+  // STAGE 1: Crystal Gate — instant <10s dopamine!
   {
     id: 1,
     name: 'Crystal Gate',
     biome: 'foundry',
     shots: 4,
     freeAmmo: [],
-    tip: 'Drag anywhere to aim, release to smash the TNT Core!',
     blocks: [
-      ...stackColumn(565, [
-        { type: 'stone', w: 46, h: 74 },
-        { type: 'glass', w: 44, h: 48 },
+      ...stackColumn(340, [
+        { type: 'stone', w: 48, h: 86 },
+        { type: 'glass', w: 46, h: 56 },
       ]),
-      ...stackColumn(640, [
-        { type: 'tnt', w: 50, h: 50 },
-        { type: 'paint', w: 46, h: 54, paintColor: '#FF4D8D' },
-        { type: 'crystal', w: 48, h: 48 },
+      ...stackColumn(415, [
+        { type: 'paint', w: 50, h: 60, paintColor: '#FF4D8D' },
+        { type: 'tnt', w: 54, h: 54 },
+        { type: 'crystal', w: 52, h: 54 },
       ]),
-      ...stackColumn(715, [
-        { type: 'stone', w: 46, h: 74 },
-        { type: 'glass', w: 44, h: 48 },
+      ...stackColumn(490, [
+        { type: 'stone', w: 48, h: 86 },
+        { type: 'glass', w: 46, h: 56 },
       ]),
-      beam('crystal', 640, ARENA.groundY - 152, 160, 24),
-      { type: 'glass', x: 605, y: ARENA.groundY - 176 - 24, w: 42, h: 48 },
-      { type: 'glass', x: 675, y: ARENA.groundY - 176 - 24, w: 42, h: 48 },
+      beam('crystal', 415, ARENA.groundY - 168, 180, 26),
+      { type: 'glass', x: 378, y: ARENA.groundY - 194 - 28, w: 46, h: 56 },
+      { type: 'glass', x: 452, y: ARENA.groundY - 194 - 28, w: 46, h: 56 },
     ],
   },
 
-  // STAGE 2: Introduces Splitter Prism shot! Tap mid-air to split into 3 orbs.
+  // STAGE 2: Prism Arch — starts with Splitter Prism!
   {
     id: 2,
     name: 'Prism Arch',
     biome: 'foundry',
     shots: 4,
     freeAmmo: ['splitter'],
-    tip: 'Splitter Prism loaded! Tap mid-air to split into 3 plasma orbs.',
     blocks: [
-      ...stackColumn(530, [
-        { type: 'glass', w: 46, h: 56 },
-        { type: 'crystal', w: 46, h: 48 },
-        { type: 'glass', w: 42, h: 48 },
+      ...stackColumn(335, [
+        { type: 'glass', w: 48, h: 64 },
+        { type: 'crystal', w: 48, h: 54 },
+        { type: 'glass', w: 44, h: 54 },
       ]),
-      ...stackColumn(640, [
-        { type: 'paint', w: 48, h: 56, paintColor: '#32E875' },
-        { type: 'crystal', w: 48, h: 50 },
-        { type: 'tnt', w: 46, h: 46 },
+      ...stackColumn(415, [
+        { type: 'paint', w: 50, h: 64, paintColor: '#32E875' },
+        { type: 'crystal', w: 50, h: 54 },
+        { type: 'tnt', w: 48, h: 54 },
       ]),
-      ...stackColumn(750, [
-        { type: 'glass', w: 46, h: 56 },
-        { type: 'crystal', w: 46, h: 48 },
-        { type: 'glass', w: 42, h: 48 },
+      ...stackColumn(495, [
+        { type: 'glass', w: 48, h: 64 },
+        { type: 'crystal', w: 48, h: 54 },
+        { type: 'glass', w: 44, h: 54 },
       ]),
-      beam('glass', 640, ARENA.groundY - 152, 230, 22),
-      { type: 'crystal', x: 640, y: ARENA.groundY - 174 - 26, w: 52, h: 52 },
+      beam('glass', 415, ARENA.groundY - 172, 204, 24),
+      { type: 'crystal', x: 415, y: ARENA.groundY - 196 - 28, w: 56, h: 56 },
     ],
   },
 
-  // STAGE 3: Introduces Chain Lightning Crates!
+  // STAGE 3: Volt Spire — Chain Lightning Crates!
   {
     id: 3,
     name: 'Volt Spire',
     biome: 'foundry',
     shots: 4,
     freeAmmo: [],
-    tip: 'Hit glowing Volt Crates to arc chain lightning across the tower!',
     blocks: [
-      ...stackColumn(540, [
-        { type: 'stone', w: 48, h: 66 },
-        { type: 'lightning', w: 50, h: 50 },
-        { type: 'glass', w: 44, h: 48 },
+      ...stackColumn(335, [
+        { type: 'stone', w: 48, h: 76 },
+        { type: 'lightning', w: 52, h: 54 },
+        { type: 'glass', w: 46, h: 54 },
       ]),
-      ...stackColumn(645, [
-        { type: 'crystal', w: 50, h: 52 },
-        { type: 'paint', w: 46, h: 54, paintColor: '#4CC9F0' },
-        { type: 'crystal', w: 48, h: 48 },
+      ...stackColumn(415, [
+        { type: 'crystal', w: 52, h: 58 },
+        { type: 'paint', w: 48, h: 62, paintColor: '#4CC9F0' },
+        { type: 'crystal', w: 50, h: 54 },
       ]),
-      ...stackColumn(750, [
-        { type: 'stone', w: 48, h: 66 },
-        { type: 'lightning', w: 50, h: 50 },
-        { type: 'glass', w: 44, h: 48 },
+      ...stackColumn(495, [
+        { type: 'stone', w: 48, h: 76 },
+        { type: 'lightning', w: 52, h: 54 },
+        { type: 'glass', w: 46, h: 54 },
       ]),
-      beam('stone', 645, ARENA.groundY - 164, 240, 22),
-      { type: 'tnt', x: 645, y: ARENA.groundY - 186 - 24, w: 48, h: 48 },
-      { type: 'glass', x: 580, y: ARENA.groundY - 186 - 24, w: 42, h: 48 },
-      { type: 'glass', x: 710, y: ARENA.groundY - 186 - 24, w: 42, h: 48 },
+      beam('stone', 415, ARENA.groundY - 184, 208, 24),
+      { type: 'tnt', x: 415, y: ARENA.groundY - 208 - 26, w: 50, h: 52 },
+      { type: 'glass', x: 356, y: ARENA.groundY - 208 - 26, w: 44, h: 52 },
+      { type: 'glass', x: 474, y: ARENA.groundY - 208 - 26, w: 44, h: 52 },
     ],
   },
 
-  // STAGE 4: Paint Splash Vault
+  // STAGE 4: Color Foundry
   {
     id: 4,
     name: 'Color Foundry',
     biome: 'foundry',
     shots: 4,
     freeAmmo: ['splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(520, [
-        { type: 'paint', w: 48, h: 56, paintColor: '#FFB82E' },
-        { type: 'glass', w: 46, h: 52 },
-        { type: 'crystal', w: 46, h: 46 },
+      ...stackColumn(312, [
+        { type: 'paint', w: 48, h: 62, paintColor: '#FFB82E' },
+        { type: 'glass', w: 46, h: 56 },
+        { type: 'crystal', w: 46, h: 52 },
       ]),
-      ...stackColumn(610, [
-        { type: 'stone', w: 46, h: 72 },
-        { type: 'tnt', w: 48, h: 48 },
-        { type: 'paint', w: 46, h: 54, paintColor: '#FF4D8D' },
+      ...stackColumn(380, [
+        { type: 'stone', w: 46, h: 80 },
+        { type: 'tnt', w: 50, h: 52 },
+        { type: 'paint', w: 48, h: 60, paintColor: '#FF4D8D' },
       ]),
-      ...stackColumn(700, [
-        { type: 'stone', w: 46, h: 72 },
-        { type: 'lightning', w: 48, h: 48 },
-        { type: 'paint', w: 46, h: 54, paintColor: '#32E875' },
+      ...stackColumn(448, [
+        { type: 'stone', w: 46, h: 80 },
+        { type: 'lightning', w: 50, h: 52 },
+        { type: 'paint', w: 48, h: 60, paintColor: '#32E875' },
       ]),
-      ...stackColumn(790, [
-        { type: 'paint', w: 48, h: 56, paintColor: '#B55CFF' },
-        { type: 'glass', w: 46, h: 52 },
-        { type: 'crystal', w: 46, h: 46 },
+      ...stackColumn(516, [
+        { type: 'paint', w: 48, h: 62, paintColor: '#B55CFF' },
+        { type: 'glass', w: 46, h: 56 },
+        { type: 'crystal', w: 46, h: 52 },
       ]),
     ],
   },
 
-  // STAGE 5: Twin Crystal Bridges
+  // STAGE 5: Twin Bridges
   {
     id: 5,
     name: 'Twin Bridges',
     biome: 'foundry',
     shots: 5,
     freeAmmo: ['mega'],
-    tip: '',
     blocks: [
-      ...stackColumn(515, [
-        { type: 'stone', w: 44, h: 86 },
-        { type: 'glass', w: 44, h: 50 },
-      ]),
-      ...stackColumn(615, [
-        { type: 'stone', w: 44, h: 86 },
-        { type: 'tnt', w: 46, h: 46 },
-      ]),
-      beam('stone', 565, ARENA.groundY - 86, 150, 22),
-      ...stackColumn(705, [
-        { type: 'stone', w: 44, h: 86 },
-        { type: 'lightning', w: 48, h: 48 },
-      ]),
-      ...stackColumn(805, [
-        { type: 'stone', w: 44, h: 86 },
-        { type: 'glass', w: 44, h: 50 },
-      ]),
-      beam('stone', 755, ARENA.groundY - 86, 150, 22),
-      { type: 'crystal', x: 565, y: ARENA.groundY - 108 - 26, w: 50, h: 52 },
-      { type: 'paint', x: 755, y: ARENA.groundY - 108 - 27, w: 46, h: 54, paintColor: '#FF4D8D' },
-      { type: 'crystal', x: 755, y: ARENA.groundY - 162 - 24, w: 46, h: 48 },
+      ...stackColumn(310, [{ type: 'stone', w: 44, h: 94 }]),
+      ...stackColumn(382, [{ type: 'stone', w: 44, h: 94 }]),
+      beam('stone', 346, ARENA.groundY - 94, 114, 24),
+      ...stackColumn(346, [{ type: 'tnt', w: 48, h: 50 }, { type: 'crystal', w: 50, h: 54 }], ARENA.groundY - 118),
+      ...stackColumn(454, [{ type: 'stone', w: 44, h: 94 }]),
+      ...stackColumn(526, [{ type: 'stone', w: 44, h: 94 }]),
+      beam('stone', 490, ARENA.groundY - 94, 114, 24),
+      ...stackColumn(490, [
+        { type: 'lightning', w: 48, h: 50 },
+        { type: 'paint', w: 46, h: 58, paintColor: '#FF4D8D' },
+        { type: 'glass', w: 46, h: 50 },
+      ], ARENA.groundY - 118),
     ],
   },
 
-  // STAGE 6: Foundry Boss — Domino Monolith
+  // STAGE 6: Domino Citadel
   {
     id: 6,
     name: 'Domino Citadel',
     biome: 'foundry',
     shots: 5,
     freeAmmo: ['mega'],
-    tip: '',
     blocks: [
-      ...stackColumn(505, [
-        { type: 'stone', w: 40, h: 90 },
-        { type: 'crystal', w: 44, h: 48 },
-        { type: 'glass', w: 42, h: 48 },
-      ]),
-      ...stackColumn(590, [
-        { type: 'tnt', w: 48, h: 48 },
-        { type: 'stone', w: 44, h: 72 },
-        { type: 'glass', w: 44, h: 48 },
-      ]),
-      ...stackColumn(675, [
-        { type: 'lightning', w: 48, h: 48 },
-        { type: 'crystal', w: 48, h: 50 },
-        { type: 'paint', w: 46, h: 54, paintColor: '#FFB82E' },
-        { type: 'glass', w: 42, h: 46 },
-      ]),
-      ...stackColumn(760, [
-        { type: 'tnt', w: 48, h: 48 },
-        { type: 'stone', w: 44, h: 72 },
-        { type: 'crystal', w: 46, h: 48 },
-      ]),
-      ...stackColumn(840, [
-        { type: 'stone', w: 40, h: 90 },
-        { type: 'glass', w: 44, h: 48 },
-      ]),
+      ...stackColumn(300, [{ type: 'stone', w: 40, h: 98 }, { type: 'crystal', w: 44, h: 52 }, { type: 'glass', w: 42, h: 52 }]),
+      ...stackColumn(358, [{ type: 'tnt', w: 46, h: 50 }, { type: 'stone', w: 42, h: 78 }, { type: 'glass', w: 42, h: 52 }]),
+      ...stackColumn(416, [{ type: 'lightning', w: 46, h: 50 }, { type: 'crystal', w: 46, h: 54 }, { type: 'paint', w: 44, h: 58, paintColor: '#FFB82E' }, { type: 'glass', w: 42, h: 48 }]),
+      ...stackColumn(474, [{ type: 'tnt', w: 46, h: 50 }, { type: 'stone', w: 42, h: 78 }, { type: 'crystal', w: 44, h: 52 }]),
+      ...stackColumn(532, [{ type: 'stone', w: 40, h: 98 }, { type: 'glass', w: 42, h: 52 }]),
     ],
   },
 
-  // STAGE 7: Sunset Bastion — Glass Pyramid
+  // STAGE 7: Glass Pyramid
   {
     id: 7,
     name: 'Glass Pyramid',
     biome: 'sunset',
     shots: 4,
     freeAmmo: ['splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(530, [{ type: 'glass', w: 48, h: 52 }]),
-      ...stackColumn(588, [{ type: 'crystal', w: 48, h: 52 }, { type: 'glass', w: 46, h: 50 }]),
-      ...stackColumn(646, [{ type: 'tnt', w: 48, h: 52 }, { type: 'lightning', w: 48, h: 50 }, { type: 'crystal', w: 48, h: 48 }]),
-      ...stackColumn(704, [{ type: 'crystal', w: 48, h: 52 }, { type: 'glass', w: 46, h: 50 }]),
-      ...stackColumn(762, [{ type: 'glass', w: 48, h: 52 }]),
-      { type: 'paint', x: 646, y: ARENA.groundY - 150 - 27, w: 46, h: 54, paintColor: '#FF4D8D' },
+      ...stackColumn(302, [{ type: 'glass', w: 46, h: 58 }]),
+      ...stackColumn(358, [{ type: 'crystal', w: 46, h: 58 }, { type: 'glass', w: 44, h: 56 }]),
+      ...stackColumn(414, [{ type: 'tnt', w: 48, h: 58 }, { type: 'lightning', w: 48, h: 56 }, { type: 'crystal', w: 48, h: 54 }, { type: 'paint', w: 46, h: 58, paintColor: '#FF4D8D' }]),
+      ...stackColumn(470, [{ type: 'crystal', w: 46, h: 58 }, { type: 'glass', w: 44, h: 56 }]),
+      ...stackColumn(526, [{ type: 'glass', w: 46, h: 58 }]),
     ],
   },
 
@@ -447,103 +425,97 @@ export const CAMPAIGN_LEVELS = [
     biome: 'sunset',
     shots: 5,
     freeAmmo: ['mega'],
-    tip: '',
     blocks: [
-      ...stackColumn(530, [{ type: 'stone', w: 46, h: 92 }, { type: 'stone', w: 46, h: 56 }]),
-      ...stackColumn(640, [{ type: 'tnt', w: 50, h: 50 }, { type: 'crystal', w: 50, h: 50 }]),
-      ...stackColumn(750, [{ type: 'stone', w: 46, h: 92 }, { type: 'stone', w: 46, h: 56 }]),
-      beam('stone', 640, ARENA.groundY - 148, 266, 26),
-      { type: 'lightning', x: 580, y: ARENA.groundY - 174 - 24, w: 48, h: 48 },
-      { type: 'paint', x: 640, y: ARENA.groundY - 174 - 27, w: 46, h: 54, paintColor: '#32E875' },
-      { type: 'lightning', x: 700, y: ARENA.groundY - 174 - 24, w: 48, h: 48 },
-      { type: 'glass', x: 640, y: ARENA.groundY - 228 - 24, w: 46, h: 48 },
+      ...stackColumn(335, [{ type: 'stone', w: 46, h: 96 }, { type: 'stone', w: 46, h: 62 }]),
+      ...stackColumn(415, [{ type: 'tnt', w: 52, h: 54 }, { type: 'crystal', w: 52, h: 54 }]),
+      ...stackColumn(495, [{ type: 'stone', w: 46, h: 96 }, { type: 'stone', w: 46, h: 62 }]),
+      beam('stone', 415, ARENA.groundY - 158, 210, 26),
+      { type: 'lightning', x: 360, y: ARENA.groundY - 184 - 26, w: 48, h: 52 },
+      { type: 'paint', x: 415, y: ARENA.groundY - 184 - 29, w: 46, h: 58, paintColor: '#32E875' },
+      { type: 'lightning', x: 470, y: ARENA.groundY - 184 - 26, w: 48, h: 52 },
+      { type: 'glass', x: 415, y: ARENA.groundY - 242 - 26, w: 48, h: 52 },
     ],
   },
 
-  // STAGE 9: Lightning Cascade
+  // STAGE 9: Arc Cascade
   {
     id: 9,
     name: 'Arc Cascade',
     biome: 'sunset',
     shots: 4,
     freeAmmo: [],
-    tip: '',
     blocks: [
-      ...stackColumn(515, [{ type: 'lightning', w: 48, h: 48 }, { type: 'glass', w: 44, h: 50 }, { type: 'crystal', w: 44, h: 48 }]),
-      ...stackColumn(605, [{ type: 'crystal', w: 48, h: 50 }, { type: 'lightning', w: 48, h: 48 }, { type: 'glass', w: 44, h: 48 }]),
-      ...stackColumn(695, [{ type: 'tnt', w: 48, h: 48 }, { type: 'paint', w: 46, h: 54, paintColor: '#4CC9F0' }, { type: 'lightning', w: 48, h: 48 }]),
-      ...stackColumn(785, [{ type: 'crystal', w: 48, h: 50 }, { type: 'glass', w: 44, h: 50 }, { type: 'crystal', w: 44, h: 48 }]),
+      ...stackColumn(312, [{ type: 'lightning', w: 48, h: 52 }, { type: 'glass', w: 46, h: 56 }, { type: 'crystal', w: 46, h: 52 }]),
+      ...stackColumn(380, [{ type: 'crystal', w: 48, h: 56 }, { type: 'lightning', w: 48, h: 52 }, { type: 'glass', w: 46, h: 52 }]),
+      ...stackColumn(448, [{ type: 'tnt', w: 48, h: 52 }, { type: 'paint', w: 48, h: 60, paintColor: '#4CC9F0' }, { type: 'lightning', w: 48, h: 52 }]),
+      ...stackColumn(516, [{ type: 'crystal', w: 48, h: 56 }, { type: 'glass', w: 46, h: 56 }, { type: 'crystal', w: 46, h: 52 }]),
     ],
   },
 
-  // STAGE 10: Sunset Pagoda
+  // STAGE 10: Amber Pagoda
   {
     id: 10,
     name: 'Amber Pagoda',
     biome: 'sunset',
     shots: 5,
     freeAmmo: ['splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(545, [{ type: 'stone', w: 44, h: 74 }]),
-      ...stackColumn(645, [{ type: 'tnt', w: 48, h: 48 }]),
-      ...stackColumn(745, [{ type: 'stone', w: 44, h: 74 }]),
-      beam('stone', 645, ARENA.groundY - 74, 248, 22),
-      ...stackColumn(575, [{ type: 'crystal', w: 46, h: 52 }], ARENA.groundY - 96),
-      ...stackColumn(645, [{ type: 'paint', w: 46, h: 52, paintColor: '#FFB82E' }], ARENA.groundY - 96),
-      ...stackColumn(715, [{ type: 'crystal', w: 46, h: 52 }], ARENA.groundY - 96),
-      beam('crystal', 645, ARENA.groundY - 148, 190, 22),
-      ...stackColumn(610, [{ type: 'glass', w: 42, h: 48 }], ARENA.groundY - 170),
-      ...stackColumn(680, [{ type: 'lightning', w: 44, h: 48 }], ARENA.groundY - 170),
-      { type: 'crystal', x: 645, y: ARENA.groundY - 218 - 24, w: 50, h: 48 },
+      ...stackColumn(335, [{ type: 'stone', w: 44, h: 82 }]),
+      ...stackColumn(415, [{ type: 'tnt', w: 50, h: 52 }]),
+      ...stackColumn(495, [{ type: 'stone', w: 44, h: 82 }]),
+      beam('stone', 415, ARENA.groundY - 82, 206, 24),
+      ...stackColumn(355, [{ type: 'crystal', w: 46, h: 56 }], ARENA.groundY - 106),
+      ...stackColumn(415, [{ type: 'paint', w: 46, h: 56, paintColor: '#FFB82E' }], ARENA.groundY - 106),
+      ...stackColumn(475, [{ type: 'crystal', w: 46, h: 56 }], ARENA.groundY - 106),
+      beam('crystal', 415, ARENA.groundY - 162, 168, 24),
+      ...stackColumn(382, [{ type: 'glass', w: 44, h: 52 }], ARENA.groundY - 186),
+      ...stackColumn(448, [{ type: 'lightning', w: 46, h: 52 }], ARENA.groundY - 186),
+      { type: 'crystal', x: 415, y: ARENA.groundY - 238 - 26, w: 52, h: 52 },
     ],
   },
 
-  // STAGE 11: Paint Barrel Factory
+  // STAGE 11: Splash Depot
   {
     id: 11,
     name: 'Splash Depot',
     biome: 'sunset',
     shots: 5,
     freeAmmo: ['splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(510, [{ type: 'paint', w: 46, h: 54, paintColor: '#FF4D8D' }, { type: 'paint', w: 46, h: 54, paintColor: '#FFB82E' }, { type: 'glass', w: 44, h: 46 }]),
-      ...stackColumn(600, [{ type: 'stone', w: 44, h: 70 }, { type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 46, h: 48 }]),
-      ...stackColumn(690, [{ type: 'paint', w: 46, h: 54, paintColor: '#32E875' }, { type: 'lightning', w: 48, h: 48 }, { type: 'glass', w: 44, h: 46 }]),
-      ...stackColumn(780, [{ type: 'stone', w: 44, h: 70 }, { type: 'paint', w: 46, h: 54, paintColor: '#B55CFF' }, { type: 'crystal', w: 46, h: 48 }]),
+      ...stackColumn(312, [{ type: 'paint', w: 48, h: 60, paintColor: '#FF4D8D' }, { type: 'paint', w: 48, h: 60, paintColor: '#FFB82E' }, { type: 'glass', w: 46, h: 50 }]),
+      ...stackColumn(380, [{ type: 'stone', w: 44, h: 78 }, { type: 'tnt', w: 48, h: 52 }, { type: 'crystal', w: 48, h: 52 }]),
+      ...stackColumn(448, [{ type: 'paint', w: 48, h: 60, paintColor: '#32E875' }, { type: 'lightning', w: 48, h: 52 }, { type: 'glass', w: 46, h: 50 }]),
+      ...stackColumn(516, [{ type: 'stone', w: 44, h: 78 }, { type: 'paint', w: 48, h: 60, paintColor: '#B55CFF' }, { type: 'crystal', w: 48, h: 52 }]),
     ],
   },
 
-  // STAGE 12: Sunset Fortress
+  // STAGE 12: Solar Bastion
   {
     id: 12,
     name: 'Solar Bastion',
     biome: 'sunset',
     shots: 5,
     freeAmmo: ['mega'],
-    tip: '',
     blocks: [
-      ...stackColumn(505, [{ type: 'stone', w: 44, h: 86 }, { type: 'glass', w: 44, h: 48 }, { type: 'crystal', w: 44, h: 48 }]),
-      ...stackColumn(590, [{ type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 48, h: 50 }, { type: 'glass', w: 44, h: 48 }]),
-      ...stackColumn(675, [{ type: 'stone', w: 44, h: 86 }, { type: 'lightning', w: 48, h: 48 }, { type: 'tnt', w: 46, h: 46 }]),
-      ...stackColumn(760, [{ type: 'paint', w: 46, h: 54, paintColor: '#FF4D8D' }, { type: 'crystal', w: 48, h: 50 }, { type: 'glass', w: 44, h: 48 }]),
-      ...stackColumn(840, [{ type: 'stone', w: 44, h: 86 }, { type: 'crystal', w: 44, h: 48 }]),
+      ...stackColumn(300, [{ type: 'stone', w: 42, h: 92 }, { type: 'glass', w: 44, h: 52 }, { type: 'crystal', w: 44, h: 52 }]),
+      ...stackColumn(358, [{ type: 'tnt', w: 46, h: 50 }, { type: 'crystal', w: 46, h: 54 }, { type: 'glass', w: 44, h: 52 }]),
+      ...stackColumn(416, [{ type: 'stone', w: 42, h: 92 }, { type: 'lightning', w: 46, h: 52 }, { type: 'tnt', w: 46, h: 50 }]),
+      ...stackColumn(474, [{ type: 'paint', w: 46, h: 58, paintColor: '#FF4D8D' }, { type: 'crystal', w: 46, h: 54 }, { type: 'glass', w: 44, h: 52 }]),
+      ...stackColumn(532, [{ type: 'stone', w: 42, h: 92 }, { type: 'crystal', w: 44, h: 52 }]),
     ],
   },
 
-  // STAGE 13: Twilight Spire — Prism Towers
+  // STAGE 13: Starlight Spires
   {
     id: 13,
     name: 'Starlight Spires',
     biome: 'twilight',
     shots: 5,
     freeAmmo: ['splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(520, [{ type: 'stone', w: 42, h: 76 }, { type: 'crystal', w: 44, h: 48 }, { type: 'glass', w: 42, h: 48 }, { type: 'lightning', w: 44, h: 44 }]),
-      ...stackColumn(645, [{ type: 'tnt', w: 48, h: 48 }, { type: 'paint', w: 46, h: 54, paintColor: '#4CC9F0' }, { type: 'crystal', w: 48, h: 48 }, { type: 'glass', w: 44, h: 46 }]),
-      ...stackColumn(770, [{ type: 'stone', w: 42, h: 76 }, { type: 'crystal', w: 44, h: 48 }, { type: 'glass', w: 42, h: 48 }, { type: 'lightning', w: 44, h: 44 }]),
+      ...stackColumn(335, [{ type: 'stone', w: 44, h: 82 }, { type: 'crystal', w: 46, h: 52 }, { type: 'glass', w: 44, h: 52 }, { type: 'lightning', w: 46, h: 48 }]),
+      ...stackColumn(415, [{ type: 'tnt', w: 50, h: 52 }, { type: 'paint', w: 48, h: 60, paintColor: '#4CC9F0' }, { type: 'crystal', w: 50, h: 52 }, { type: 'glass', w: 46, h: 50 }]),
+      ...stackColumn(495, [{ type: 'stone', w: 44, h: 82 }, { type: 'crystal', w: 46, h: 52 }, { type: 'glass', w: 44, h: 52 }, { type: 'lightning', w: 46, h: 48 }]),
     ],
   },
 
@@ -554,12 +526,11 @@ export const CAMPAIGN_LEVELS = [
     biome: 'twilight',
     shots: 4,
     freeAmmo: [],
-    tip: '',
     blocks: [
-      ...stackColumn(530, [{ type: 'lightning', w: 48, h: 48 }, { type: 'crystal', w: 48, h: 48 }, { type: 'tnt', w: 46, h: 46 }]),
-      ...stackColumn(625, [{ type: 'stone', w: 44, h: 74 }, { type: 'glass', w: 44, h: 48 }, { type: 'paint', w: 46, h: 54, paintColor: '#B55CFF' }]),
-      ...stackColumn(720, [{ type: 'tnt', w: 48, h: 48 }, { type: 'lightning', w: 48, h: 48 }, { type: 'crystal', w: 46, h: 48 }]),
-      ...stackColumn(815, [{ type: 'stone', w: 44, h: 74 }, { type: 'glass', w: 44, h: 48 }, { type: 'crystal', w: 46, h: 48 }]),
+      ...stackColumn(312, [{ type: 'lightning', w: 48, h: 52 }, { type: 'crystal', w: 48, h: 52 }, { type: 'tnt', w: 48, h: 50 }]),
+      ...stackColumn(380, [{ type: 'stone', w: 44, h: 80 }, { type: 'glass', w: 46, h: 52 }, { type: 'paint', w: 48, h: 58, paintColor: '#B55CFF' }]),
+      ...stackColumn(448, [{ type: 'tnt', w: 48, h: 52 }, { type: 'lightning', w: 48, h: 52 }, { type: 'crystal', w: 48, h: 52 }]),
+      ...stackColumn(516, [{ type: 'stone', w: 44, h: 80 }, { type: 'glass', w: 46, h: 52 }, { type: 'crystal', w: 48, h: 52 }]),
     ],
   },
 
@@ -570,15 +541,14 @@ export const CAMPAIGN_LEVELS = [
     biome: 'twilight',
     shots: 5,
     freeAmmo: ['mega'],
-    tip: '',
     blocks: [
-      ...stackColumn(535, [{ type: 'stone', w: 46, h: 96 }]),
-      ...stackColumn(645, [{ type: 'crystal', w: 48, h: 48 }, { type: 'tnt', w: 48, h: 48 }]),
-      ...stackColumn(755, [{ type: 'stone', w: 46, h: 96 }]),
-      beam('stone', 645, ARENA.groundY - 96, 270, 24),
-      ...stackColumn(565, [{ type: 'lightning', w: 48, h: 48 }, { type: 'glass', w: 44, h: 48 }], ARENA.groundY - 120),
-      ...stackColumn(645, [{ type: 'paint', w: 46, h: 54, paintColor: '#32E875' }, { type: 'crystal', w: 48, h: 48 }], ARENA.groundY - 120),
-      ...stackColumn(725, [{ type: 'lightning', w: 48, h: 48 }, { type: 'glass', w: 44, h: 48 }], ARENA.groundY - 120),
+      ...stackColumn(335, [{ type: 'stone', w: 46, h: 102 }]),
+      ...stackColumn(415, [{ type: 'crystal', w: 50, h: 50 }, { type: 'tnt', w: 50, h: 52 }]),
+      ...stackColumn(495, [{ type: 'stone', w: 46, h: 102 }]),
+      beam('stone', 415, ARENA.groundY - 102, 210, 24),
+      ...stackColumn(355, [{ type: 'lightning', w: 48, h: 52 }, { type: 'glass', w: 46, h: 52 }], ARENA.groundY - 126),
+      ...stackColumn(415, [{ type: 'paint', w: 48, h: 58, paintColor: '#32E875' }, { type: 'crystal', w: 48, h: 52 }], ARENA.groundY - 126),
+      ...stackColumn(475, [{ type: 'lightning', w: 48, h: 52 }, { type: 'glass', w: 46, h: 52 }], ARENA.groundY - 126),
     ],
   },
 
@@ -589,13 +559,12 @@ export const CAMPAIGN_LEVELS = [
     biome: 'twilight',
     shots: 5,
     freeAmmo: ['splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(500, [{ type: 'glass', w: 38, h: 78 }, { type: 'crystal', w: 42, h: 46 }]),
-      ...stackColumn(575, [{ type: 'crystal', w: 38, h: 86 }, { type: 'lightning', w: 44, h: 46 }]),
-      ...stackColumn(650, [{ type: 'stone', w: 38, h: 94 }, { type: 'tnt', w: 46, h: 46 }]),
-      ...stackColumn(725, [{ type: 'crystal', w: 38, h: 86 }, { type: 'paint', w: 44, h: 52, paintColor: '#FF4D8D' }]),
-      ...stackColumn(800, [{ type: 'glass', w: 38, h: 78 }, { type: 'crystal', w: 42, h: 46 }]),
+      ...stackColumn(300, [{ type: 'glass', w: 40, h: 84 }, { type: 'crystal', w: 42, h: 50 }]),
+      ...stackColumn(358, [{ type: 'crystal', w: 40, h: 92 }, { type: 'lightning', w: 44, h: 50 }]),
+      ...stackColumn(416, [{ type: 'stone', w: 40, h: 100 }, { type: 'tnt', w: 46, h: 50 }]),
+      ...stackColumn(474, [{ type: 'crystal', w: 40, h: 92 }, { type: 'paint', w: 44, h: 56, paintColor: '#FF4D8D' }]),
+      ...stackColumn(532, [{ type: 'glass', w: 40, h: 84 }, { type: 'crystal', w: 42, h: 50 }]),
     ],
   },
 
@@ -606,36 +575,33 @@ export const CAMPAIGN_LEVELS = [
     biome: 'twilight',
     shots: 5,
     freeAmmo: ['mega', 'splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(515, [{ type: 'stone', w: 44, h: 84 }, { type: 'lightning', w: 46, h: 48 }, { type: 'glass', w: 44, h: 48 }]),
-      ...stackColumn(605, [{ type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 48, h: 50 }, { type: 'paint', w: 46, h: 54, paintColor: '#FFB82E' }]),
-      ...stackColumn(695, [{ type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 48, h: 50 }, { type: 'paint', w: 46, h: 54, paintColor: '#4CC9F0' }]),
-      ...stackColumn(785, [{ type: 'stone', w: 44, h: 84 }, { type: 'lightning', w: 46, h: 48 }, { type: 'glass', w: 44, h: 48 }]),
-      beam('crystal', 650, ARENA.groundY - 180, 220, 22),
-      { type: 'crystal', x: 650, y: ARENA.groundY - 202 - 26, w: 54, h: 52 },
+      ...stackColumn(312, [{ type: 'stone', w: 44, h: 90 }, { type: 'lightning', w: 46, h: 52 }, { type: 'glass', w: 46, h: 52 }]),
+      ...stackColumn(380, [{ type: 'tnt', w: 48, h: 52 }, { type: 'crystal', w: 48, h: 54 }, { type: 'paint', w: 48, h: 58, paintColor: '#FFB82E' }]),
+      ...stackColumn(448, [{ type: 'tnt', w: 48, h: 52 }, { type: 'crystal', w: 48, h: 54 }, { type: 'paint', w: 48, h: 58, paintColor: '#4CC9F0' }]),
+      ...stackColumn(516, [{ type: 'stone', w: 44, h: 90 }, { type: 'lightning', w: 46, h: 52 }, { type: 'glass', w: 46, h: 52 }]),
+      beam('crystal', 414, ARENA.groundY - 194, 180, 24),
+      { type: 'crystal', x: 414, y: ARENA.groundY - 218 - 28, w: 56, h: 56 },
     ],
   },
 
-  // STAGE 18: Grand Nova Citadel
+  // STAGE 18: Nova Citadel
   {
     id: 18,
     name: 'Nova Citadel',
     biome: 'twilight',
     shots: 6,
     freeAmmo: ['mega', 'splitter'],
-    tip: '',
     blocks: [
-      ...stackColumn(505, [{ type: 'stone', w: 44, h: 88 }, { type: 'glass', w: 44, h: 48 }, { type: 'crystal', w: 44, h: 48 }]),
-      ...stackColumn(590, [{ type: 'lightning', w: 48, h: 48 }, { type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 46, h: 48 }, { type: 'glass', w: 42, h: 46 }]),
-      ...stackColumn(675, [{ type: 'stone', w: 46, h: 88 }, { type: 'paint', w: 46, h: 54, paintColor: '#FF4D8D' }, { type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 48, h: 48 }]),
-      ...stackColumn(760, [{ type: 'lightning', w: 48, h: 48 }, { type: 'tnt', w: 48, h: 48 }, { type: 'crystal', w: 46, h: 48 }, { type: 'glass', w: 42, h: 46 }]),
-      ...stackColumn(840, [{ type: 'stone', w: 44, h: 88 }, { type: 'glass', w: 44, h: 48 }, { type: 'crystal', w: 44, h: 48 }]),
+      ...stackColumn(300, [{ type: 'stone', w: 42, h: 92 }, { type: 'glass', w: 44, h: 52 }, { type: 'crystal', w: 44, h: 52 }]),
+      ...stackColumn(358, [{ type: 'lightning', w: 46, h: 50 }, { type: 'tnt', w: 46, h: 50 }, { type: 'crystal', w: 46, h: 52 }, { type: 'glass', w: 42, h: 48 }]),
+      ...stackColumn(416, [{ type: 'stone', w: 44, h: 92 }, { type: 'paint', w: 46, h: 58, paintColor: '#FF4D8D' }, { type: 'tnt', w: 46, h: 50 }, { type: 'crystal', w: 46, h: 52 }]),
+      ...stackColumn(474, [{ type: 'lightning', w: 46, h: 50 }, { type: 'tnt', w: 46, h: 50 }, { type: 'crystal', w: 46, h: 52 }, { type: 'glass', w: 42, h: 48 }]),
+      ...stackColumn(532, [{ type: 'stone', w: 42, h: 92 }, { type: 'glass', w: 44, h: 52 }, { type: 'crystal', w: 44, h: 52 }]),
     ],
   },
 ];
 
-// Deterministic PRNG for Endless Demolition Mode
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -651,9 +617,9 @@ export function generateEndlessWave(wave) {
   const rng = mulberry32(wave * 7919 + 1337);
   const biomeKeys = ['foundry', 'sunset', 'twilight'];
   const biome = biomeKeys[(wave - 1) % biomeKeys.length];
-  const cols = Math.min(5, 3 + Math.floor((wave - 1) / 3));
-  const spacing = cols >= 5 ? 82 : 95;
-  const startX = 665 - ((cols - 1) * spacing) / 2;
+  const cols = Math.min(4, 3 + Math.floor((wave - 1) / 3));
+  const spacing = cols >= 4 ? 68 : 76;
+  const startX = 415 - ((cols - 1) * spacing) / 2;
   const blocks = [];
 
   for (let c = 0; c < cols; c++) {
@@ -670,8 +636,8 @@ export function generateEndlessWave(wave) {
       else if (roll < 0.90) type = 'lightning';
       else type = 'tnt';
 
-      const w = type === 'stone' ? 46 : 46;
-      const h = type === 'stone' ? 68 : type === 'paint' ? 54 : 48;
+      const w = 46;
+      const h = type === 'stone' ? 74 : type === 'paint' ? 58 : 52;
       specs.push({
         type,
         w,
@@ -682,7 +648,6 @@ export function generateEndlessWave(wave) {
     blocks.push(...stackColumn(x, specs));
   }
 
-  // Guarantee at least one TNT or Lightning core for fun chain reactions
   if (!blocks.some((b) => b.type === 'tnt' || b.type === 'lightning') && blocks.length > 0) {
     const idx = Math.floor(blocks.length / 2);
     blocks[idx].type = wave % 2 === 0 ? 'lightning' : 'tnt';
@@ -694,7 +659,6 @@ export function generateEndlessWave(wave) {
     biome,
     shots: Math.min(6, 4 + Math.floor(wave / 4)),
     freeAmmo: wave % 3 === 0 ? ['splitter'] : wave % 5 === 0 ? ['mega'] : [],
-    tip: '',
     blocks,
   };
 }

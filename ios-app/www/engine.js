@@ -8,8 +8,8 @@ import { ARENA, BLOCK_TYPES, CAMPAIGN_LEVELS, PAINT_COLORS, generateEndlessWave 
 export const FIXED_DT = 1000 / 60;
 const GRAVITY_Y = 1.05;
 const AIR_FRICTION = 0.003;
-const MIN_LAUNCH_SPEED = 11.5;
-const MAX_LAUNCH_SPEED = 24.5;
+const MIN_LAUNCH_SPEED = 9.5;
+const MAX_LAUNCH_SPEED = 20.5;
 
 export class BrickNovaEngine {
   constructor(MatterLib, callbacks = {}) {
@@ -245,7 +245,7 @@ export class BrickNovaEngine {
     this.wakeTower();
     this.shake = Math.max(this.shake, 16);
     this.shockwaves.push({
-      x: 640,
+      x: 415,
       y: ARENA.groundY - 10,
       r: 20,
       maxR: 340,
@@ -259,11 +259,11 @@ export class BrickNovaEngine {
       const gb = b.gameBlock;
       if (!gb || gb.destroyed) continue;
       Sleeping.set(b, false);
-      const dir = (b.position.x > 640 ? 1 : -1) * 0.018 * b.mass;
+      const dir = (b.position.x > 415 ? 1 : -1) * 0.018 * b.mass;
       Body.applyForce(b, b.position, { x: dir, y: -0.042 * b.mass });
       this._damageBlock(b, gb.type === 'glass' ? 24 : 16, 'quake');
     }
-    this._addFloatingText(640, 260, 'SEISMIC QUAKE!', '#FFD166');
+    this._addFloatingText(415, 240, 'SEISMIC QUAKE!', '#FFD166');
     this._checkStageProgress();
     return true;
   }
@@ -299,7 +299,7 @@ export class BrickNovaEngine {
   }
 
   getMuzzlePosition(angle = this.aimAngle) {
-    const len = 46;
+    const len = 52;
     return {
       x: ARENA.cannonX + Math.cos(angle) * len,
       y: ARENA.cannonY + Math.sin(angle) * len,
@@ -355,7 +355,7 @@ export class BrickNovaEngine {
 
     const power = dx < -14
       ? Math.max(0.28, Math.min(1.0, (dist - 24) / 140))
-      : Math.max(0.32, Math.min(1.0, (dist - 36) / 360));
+      : Math.max(0.34, Math.min(1.0, (dist - 30) / 260));
 
     this.aimAngle = angle;
     this.aimPower = power;
@@ -395,7 +395,7 @@ export class BrickNovaEngine {
 
     const isMega = ammoType === 'mega';
     const isSplitter = ammoType === 'splitter';
-    const radius = isMega ? 22 : isSplitter ? 14 : 13;
+    const radius = isMega ? 25 : isSplitter ? 17 : 16;
     const density = isMega ? 0.024 : 0.0095;
 
     const ball = Bodies.circle(muzzle.x, muzzle.y, radius, {
@@ -475,7 +475,7 @@ export class BrickNovaEngine {
 
     for (const offset of [-0.21, 0.21]) {
       const a = baseAngle + offset;
-      const orb = Bodies.circle(x, y, 11, {
+      const orb = Bodies.circle(x, y, 13, {
         density: 0.0085,
         friction: 0.22,
         frictionAir: AIR_FRICTION,
@@ -484,7 +484,7 @@ export class BrickNovaEngine {
       });
       orb.projData = {
         ammo: 'split_child',
-        radius: 11,
+        radius: 13,
         hasSplit: true,
         age: 0,
         slowTime: 0,

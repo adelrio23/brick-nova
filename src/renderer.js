@@ -35,21 +35,20 @@ export class BrickNovaRenderer {
   }
 
   _updateTransform() {
-    // Frame the interactive cannon+tower zone (x: 40..920, y: 0..480) cleanly above bottom tray
+    // Build 2 zoomed framing: tight 552-unit active span (x: 24..576) scales +60% larger on portrait iPhone!
     const isPortrait = this.vh > this.vw * 1.15;
-    const topHudReserve = isPortrait ? Math.max(118, this.vh * 0.14) : 88;
-    const botTrayReserve = isPortrait ? Math.max(145, this.vh * 0.16) : 118;
+    const topHudReserve = isPortrait ? Math.max(112, this.vh * 0.13) : 88;
+    const botTrayReserve = isPortrait ? Math.max(176, this.vh * 0.19) : 124;
 
-    const usableW = this.vw - 12;
-    const usableH = Math.max(240, this.vh - topHudReserve - botTrayReserve);
+    const usableW = this.vw - 8;
+    const usableH = Math.max(260, this.vh - topHudReserve - botTrayReserve);
 
-    const scaleX = usableW / 860;
-    const scaleY = usableH / 470;
-    const scale = Math.min(scaleX, scaleY);
+    const spanW = 552;
+    const spanH = 440;
+    const scale = Math.min(usableW / spanW, usableH / spanH);
 
-    const contentW = 860 * scale;
-    const offsetX = (this.vw - contentW) / 2 - 42 * scale;
-    // Anchor groundY cleanly right above the bottom tray so towers look grounded and majestic
+    const contentW = spanW * scale;
+    const offsetX = (this.vw - contentW) / 2 - 24 * scale;
     const groundScreenY = this.vh - botTrayReserve;
     const offsetY = groundScreenY - ARENA.groundY * scale;
 
@@ -332,6 +331,7 @@ export class BrickNovaRenderer {
 
     ctx.save();
     ctx.translate(cx, cy);
+    ctx.scale(1.14, 1.14);
 
     // Rotating barrel
     ctx.save();
